@@ -1,6 +1,6 @@
 # Layer stack spike ("Deconstruct" view for one freguesia)
 
-Branch `feat/layer-stack`. A spike: not merged, not pushed, not deployed.
+Branch `feat/layer-stack`. Built as a spike; merged into `main` and released as 0.13.0 on 2026-12-05 ([release](0.13.0-release.md)). The rest of this report is the spike record as written.
 
 ## Plan
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0 (2026-12-05)
+
+### For users
+
+- **Layer stack:** a "Layers" ("Camadas") button in the parish panel opens the parish as an exploded 3D stack of four map sheets, bottom to top: base (the parish's land), water, roads & rail, and the outline with the parish name. Drag sideways to turn the stack; hovering, focusing or tapping a sheet lifts it. "Flat" lays the sheets side by side, and is the only layout with reduced motion on. A sheet with nothing mapped inside the parish says "Nothing mapped here"; one that can't be drawn says so. "Back to map" or Esc returns to the map. Credits (CAOP 2025 © DGT, OpenFreeMap, © OpenMapTiles, © OpenStreetMap) are shown in the dialog ([report](docs/reports/layer-stack-spike.md)).
+
+### Infrastructure
+
+- `web/src/layerstack.ts`: water and roads come from the basemap's own OpenMapTiles source, drawn by a hidden MapLibre map that exists only while it renders and is clipped to the parish; base and outline come from the parish geometry. No CSP change, no new dependency. Click to all sheets drawn: 2.3–3.3 s on the throttled phone profile, about 0.2 s on desktop; 10 open/close cycles leave no WebGL context behind.
+- Tests: Vitest for the pure helpers (projection, clip path with holes, layer specs, layout), a Playwright spec (`layer-stack.spec.ts`), review shots (`scripts/layerstack_shots.mjs`) and timings (`scripts/layerstack_perf.mjs`).
+
 ## 0.12.1 (2026-11-27)
 
 ### For users
