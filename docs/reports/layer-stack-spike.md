@@ -118,6 +118,8 @@ Shots are in `.artifacts/layer-stack/` (gitignored), from `node web/scripts/laye
 
 ### Safari / WebKit: inconclusive, check on the phone
 
+> **Update 2026-12-05 (after the 0.13.0 release):** checked on the iPhone, the 3D stack renders correctly in iOS Safari. The flat rendering below is a headless-WebKit limitation only.
+
 - The data side works in Playwright WebKit 26.6: all four sheets are drawn, in about 0.4 s on desktop.
 - **The 3D scene renders flat there**: all four sheets in one plane, and the chips squashed. A minimal textbook `preserve-3d` page (four divs at `translateZ`, no app code) renders flat in the same headless WebKit as well (`min-webkit.png` vs `min-chromium.png`), and WebKit's computed transforms on the real page are correct. So this is the headless harness (no accelerated compositing), not evidence about Safari. **The real check is on the iPhone.** If Safari does flatten it, the fallback is already there: Flat. A "stack unsupported" detection could force it.
 
