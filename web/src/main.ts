@@ -13,6 +13,7 @@ import { addHazardLayer, addLayers, addOverlays, addServicesLayer, appLayers, HA
 import { mountSettings } from "./controls";
 import { applyStatic, initialLang, rememberLang } from "./i18n";
 import { mountIntro } from "./intro";
+import { LayerStack } from "./layerstack";
 import { type Box, CellReader, chunkFiles, formatPoint, HAZARD, hazardAt, type HazardResult, hazardAttributionHtml, parishAtPoint, parsePoint, publicUrl, visibleArea } from "./landcheck";
 import { type Facility, facilityName, GRID, GridReader, loadServices, servicesAt, servicesAttributionHtml, servicesGeoJson } from "./services";
 import { mountLegend, mountOverlayToggles, mountServicesToggle } from "./legend";
@@ -119,7 +120,10 @@ const applyTheme = () => {
   theme = next;
   document.body.dataset.mapTheme = "pending"; // set to the theme on the new style's first frame (start)
   map.setStyle(STYLE_URLS[theme], { transformStyle: (previous, next) => themeStyle(previous, next) });
+  onThemeChange();
 };
+/** Set in start: what else follows the theme (an open layer stack). */
+let onThemeChange = () => {};
 // Light and Dark ignore the system; Auto follows it live.
 darkQuery.addEventListener("change", () => {
   if (themePref === "auto" && themeOf(darkQuery) !== theme) applyTheme();
@@ -387,9 +391,22 @@ function start(data: MapData): void {
       isStarred: (code) => shortlist?.has(code) ?? false,
       onToggleStar: (code) => shortlist?.toggle(code),
       nearby: { concelhoName: (code) => data.concelhos.get(code)?.name, onShow: (f) => showFacility(f) },
+      onLayers: (dicofre, opener) => layerStack.open(dicofre, opener),
     },
     searchOptions,
   );
+  // The layer stack (layerstack.ts): the selected parish as map sheets, in a dialog over the map. Its
+  // water and roads come from the basemap's own tiles (the live style's openmaptiles source).
+  const layerStack = new LayerStack({
+    source: () => map.getStyle()?.sources.openmaptiles,
+    parish: (dicofre) => data.parishes.get(dicofre),
+    geometry: (dicofre) => data.parishGeometry.get(dicofre),
+    bounds: (dicofre) => data.parishBounds.get(dicofre),
+    theme: () => theme,
+    createMap: (options) => new MapLibreMap(options),
+    reducedMotion,
+  });
+  onThemeChange = () => layerStack.setTheme();
   // The nearby-services marker (showFacility, below): one at a time, gone with the panel's content.
   const serviceMarkerEl = h("div", { class: "service-marker", role: "img", "data-testid": "service-marker" });
   const serviceMarker = new Marker({ element: serviceMarkerEl, anchor: "center" });
@@ -432,6 +449,8 @@ function start(data: MapData): void {
     clearServiceMarker();
     clearCheck();
     if (next) setCheckMode(false);
+    // Another selection (the back button, a link) closes the layer stack of the previous one.
+    if (layerStack.current() && (next?.kind !== "parish" || next.dicofre !== layerStack.current())) layerStack.close(false);
     const moves = opts.fly || opts.tilt;
     const animate = opts.animate !== false && !reducedMotion.matches;
     selection = next;
@@ -1153,6 +1172,7 @@ function start(data: MapData): void {
     search.close();
     clearHover();
     labelCheck();
+    layerStack.relabel();
     if (selection) select(selection);
     else if (check) checkAt(check.lat, check.lon, { announce: false });
   };

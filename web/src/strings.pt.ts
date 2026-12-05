@@ -331,6 +331,23 @@ export const pt: Strings = {
     aboutBody: "Locais do {osm} (ODbL); urgências da {sns} (CC BY 4.0). Tempos de viagem calculados por este site sobre as estradas do OpenStreetMap, sem trânsito.",
   },
 
+  stack: {
+    button: "Camadas",
+    buttonLabel: "Ver esta freguesia como uma pilha de camadas do mapa",
+    kicker: "Camadas",
+    layout: "Disposição",
+    stack: "Pilha",
+    flat: "Lado a lado",
+    back: "Voltar ao mapa",
+    sheets: "Camadas do mapa da freguesia",
+    sheet: { base: "Base", water: "Água", roads: "Estradas e ferrovia", outline: "Limite" },
+    sheetLabel: (n, total, name, note) => `Camada ${n} de ${total}: ${name}${note ? `. ${note}` : ""}`,
+    loading: "A desenhar…",
+    empty: "Nada mapeado aqui",
+    failed: "Não foi possível desenhar",
+    hint: "Arraste para os lados para rodar a pilha. Passe o cursor ou selecione uma camada para a levantar.",
+    detail: "Água, estradas e ferrovia do OpenStreetMap (OpenMapTiles), com o nível de detalhe do mapa a esta escala: podem faltar caminhos e ribeiros pequenos.",
+  },
   sheet: {
     expand: "Expandir painel",
     collapse: "Recolher painel",

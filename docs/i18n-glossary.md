@@ -118,3 +118,11 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | 1 km grid (land check) | grelha de 1 km |
 | Estimates without traffic, not travel advice | Estimativas sem trânsito, não são indicações de viagem |
 | In an emergency, call 112 | Em caso de emergência, ligue 112 |
+| Layers (parish panel button; the layer stack) | Camadas |
+| map layers of the parish / sheet (one layer of the stack) | camadas do mapa da freguesia / camada |
+| Base · Water · Roads & rail · Outline (sheets) | Base · Água · Estradas e ferrovia · Limite |
+| Stack / Flat (layout toggle) | Pilha / Lado a lado (not "Plano": ambiguous) |
+| Back to map | Voltar ao mapa |
+| Nothing mapped here | Nada mapeado aqui |
+| Could not be drawn | Não foi possível desenhar |
+| Drawing… | A desenhar… |

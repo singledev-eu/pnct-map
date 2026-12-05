@@ -4,7 +4,7 @@
  * concelhos, districts) come from the data and are never translated. Data-derived labels (the
  * protected-area sources) carry both languages in their data meta (protected.ts).
  *
- * `t`, `tc`, `tk`, `tn`, `sheet` and `ui` are live bindings: setLang swaps them, and the importing modules
+ * `t`, `tc`, `tk`, `tn`, `tl`, `sheet` and `ui` are live bindings: setLang swaps them, and the importing modules
  * read them at render time, so main.ts re-renders after a switch (applyLanguage).
  * Index.html has no text of its own: its elements name a `ui` key in data-i18n (i18n.ts applyStatic).
  */
@@ -383,6 +383,34 @@ export interface ServicesStrings {
   aboutSnsLink: string;
 }
 
+/**
+ * The layer stack (layerstack.ts): one parish as a stack of map sheets. Sheet names by id.
+ */
+export interface LayerStackStrings {
+  /** The parish panel's button and its longer accessible name. */
+  button: string;
+  buttonLabel: string;
+  kicker: string;
+  /** The Stack | Flat toggle and its group label. */
+  layout: string;
+  stack: string;
+  flat: string;
+  back: string;
+  /** Group label of the sheets. */
+  sheets: string;
+  sheet: Record<"base" | "water" | "roads" | "outline", string>;
+  /** A sheet's accessible name: "Sheet 2 of 4: Water. Nothing mapped here". */
+  sheetLabel: (n: number, total: number, name: string, note: string) => string;
+  /** A sheet's chip note while drawing, with nothing inside the parish, or when it could not be drawn. */
+  loading: string;
+  empty: string;
+  failed: string;
+  /** Under the stack: drag to turn it. */
+  hint: string;
+  /** Where water and roads come from, and their level of detail. */
+  detail: string;
+}
+
 export interface Strings {
   ui: UiStrings;
   protected: ProtectedStrings;
@@ -390,6 +418,7 @@ export interface Strings {
   sheet: SheetStrings;
   check: CheckStrings;
   services: ServicesStrings;
+  stack: LayerStackStrings;
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, pt };
@@ -402,10 +431,11 @@ export let tc: ConcelhoStrings = en.concelho;
 export let sheet: SheetStrings = en.sheet;
 export let tk: CheckStrings = en.check;
 export let tn: ServicesStrings = en.services;
+export let tl: LayerStackStrings = en.stack;
 
 export function setLang(next: Lang): void {
   lang = next;
-  ({ ui, protected: t, concelho: tc, sheet, check: tk, services: tn } = STRINGS[next]);
+  ({ ui, protected: t, concelho: tc, sheet, check: tk, services: tn, stack: tl } = STRINGS[next]);
 }
 
 /**

@@ -327,6 +327,23 @@ export const en: Strings = {
     aboutBody: "Places from {osm} (ODbL); SNS emergency services from the {sns} (CC BY 4.0). Drive times computed by this site on OpenStreetMap roads, without traffic.",
   },
 
+  stack: {
+    button: "Layers",
+    buttonLabel: "Show this parish as a stack of map layers",
+    kicker: "Layers",
+    layout: "Layout",
+    stack: "Stack",
+    flat: "Flat",
+    back: "Back to map",
+    sheets: "Map layers of the parish",
+    sheet: { base: "Base", water: "Water", roads: "Roads & rail", outline: "Outline" },
+    sheetLabel: (n, total, name, note) => `Sheet ${n} of ${total}: ${name}${note ? `. ${note}` : ""}`,
+    loading: "Drawing…",
+    empty: "Nothing mapped here",
+    failed: "Could not be drawn",
+    hint: "Drag sideways to turn the stack. Hover over or select a sheet to lift it.",
+    detail: "Water, roads and rail from OpenStreetMap (OpenMapTiles), at the level of detail of the map at this scale: small paths and streams may be missing.",
+  },
   sheet: {
     expand: "Expand panel",
     collapse: "Collapse panel",

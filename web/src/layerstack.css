@@ -1,0 +1,395 @@
+/* ---- layer stack (layerstack.ts) ------------------------------------------------
+   A full-screen modal <dialog>. "Stack": a CSS 3D scene (perspective on .ls-scene, preserve-3d on
+   .ls-stack and each .ls-sheet), sheets at translateZ(i × gap), chips standing up towards the
+   viewer. "Flat": a plain grid. Colours come from the theme tokens in style.css. */
+
+.layerstack {
+  --sheet: min(54vmin, 560px);
+  --gap: calc(var(--sheet) * 0.3);
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% 55%, var(--panel-bg) 0%, var(--bg) 78%);
+}
+
+.layerstack[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.layerstack::backdrop {
+  background: var(--bg);
+}
+
+.layerstack [hidden] {
+  display: none !important;
+}
+
+.ls-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px 20px 8px;
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+
+.ls-heading .kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.layerstack h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.ls-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ls-toggles {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-bg);
+}
+
+.ls-toggle,
+.ls-back {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ls-toggle {
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.ls-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ls-back {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--panel-bg);
+}
+
+.ls-back:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.ls-toggle:focus-visible,
+.ls-back:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* ---- the scene ---- */
+
+.ls-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  perspective: 1800px;
+  /* Sideways drags turn the stack; vertical scroll and pinch zoom stay the browser's. */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ls-sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ls-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ls-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ls-num {
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-name {
+  font-weight: 600;
+}
+
+.ls-note {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.ls-sheet[data-state="failed"] .ls-note {
+  color: var(--error);
+}
+
+.ls-sheet:hover .ls-chip,
+.ls-sheet:focus-visible .ls-chip,
+.ls-sheet[aria-pressed="true"] .ls-chip {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ls-sheet:focus-visible {
+  outline: none;
+}
+
+.ls-sheet:focus-visible .ls-chip {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+/* Stack: tilted, turned, sheets one gap apart; a hovered, focused or pressed sheet rises. */
+.layerstack[data-layout="stack"] .ls-stack {
+  position: relative;
+  width: var(--sheet);
+  height: var(--sheet);
+  transform-style: preserve-3d;
+  transform: translateX(var(--shift, 0px)) translateY(calc(var(--gap) * 1.25)) rotateX(var(--rx)) rotateZ(var(--rz));
+  transition: transform 0.25s ease;
+}
+
+.ls-dragging {
+  cursor: grabbing;
+}
+
+.ls-dragging .ls-stack {
+  transition: none !important;
+}
+
+.layerstack[data-layout="stack"] .ls-sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i) * var(--gap) + var(--lift, 0px)));
+  transition: transform 0.22s ease;
+}
+
+.layerstack[data-layout="stack"] .ls-sheet:hover,
+.layerstack[data-layout="stack"] .ls-sheet:focus-visible,
+.layerstack[data-layout="stack"] .ls-sheet[aria-pressed="true"] {
+  --lift: calc(var(--gap) * 0.55);
+}
+
+.layerstack[data-layout="stack"] .ls-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* The chip stands up from the sheet's top-left corner, facing the viewer (it undoes the tilt and turn),
+   and is brought forward so the sheet above can't cut through it. */
+.layerstack[data-layout="stack"] .ls-chip {
+  position: absolute;
+  left: 1%;
+  top: 1%;
+  transform-origin: 0 100%;
+  transform: rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))) translateZ(calc(var(--gap) * 1.6));
+}
+
+/* Flat: every sheet side by side, chip above its sheet. */
+.layerstack[data-layout="flat"] .ls-scene {
+  place-items: start center;
+  overflow: auto;
+  padding: 8px 20px 16px;
+  perspective: none;
+}
+
+.layerstack[data-layout="flat"] .ls-stack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: min(100%, 1320px);
+  margin: auto 0;
+}
+
+.layerstack[data-layout="flat"] .ls-sheet {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-bg);
+}
+
+.layerstack[data-layout="flat"] .ls-sheet:hover,
+.layerstack[data-layout="flat"] .ls-sheet[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.layerstack[data-layout="flat"] .ls-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.layerstack[data-layout="flat"] .ls-chip {
+  align-self: flex-start;
+  box-shadow: none;
+}
+
+/* ---- footer ---- */
+
+.ls-footer {
+  padding: 8px 20px 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ls-footer p {
+  margin: 2px 0;
+}
+
+.ls-hint {
+  color: var(--text);
+}
+
+.ls-credit a {
+  color: var(--accent);
+}
+
+/* The hidden map that draws the tile sheets: laid out (MapLibre needs a size) but off-screen. */
+.ls-offscreen {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  pointer-events: none;
+}
+
+/* The panel's Layers button. */
+.layers-row {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 900px) {
+  .layerstack[data-layout="flat"] .ls-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .layerstack {
+    --sheet: min(66vw, 42vh);
+    --sheet: min(66vw, 42dvh);
+    /* The turned stack swings its top-left corners (the chips) left: room for them. */
+    --shift: 9vw;
+  }
+
+  .ls-header {
+    padding: 12px 16px 4px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+
+  .layerstack h2 {
+    font-size: 18px;
+  }
+
+  .ls-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .layerstack[data-layout="flat"] .ls-scene {
+    padding: 8px 16px 16px;
+  }
+
+  .layerstack[data-layout="flat"] .ls-stack {
+    gap: 10px;
+  }
+
+  .layerstack[data-layout="flat"] .ls-sheet {
+    padding: 6px;
+  }
+
+  .layerstack[data-layout="flat"] .ls-chip {
+    display: block;
+    border-radius: 12px;
+    white-space: normal;
+  }
+
+  .layerstack[data-layout="flat"] .ls-chip > * + * {
+    margin-left: 6px;
+  }
+
+  .ls-footer {
+    padding: 6px 16px 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    font-size: 11px;
+  }
+}
+
+/* Touch screens and phones: 44 px tap targets. */
+@media (max-width: 640px), (pointer: coarse) {
+  .ls-toggle,
+  .ls-back,
+  .layers-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layerstack *,
+  .layerstack *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

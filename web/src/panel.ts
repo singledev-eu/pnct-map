@@ -9,7 +9,7 @@ import { credits, loadProtection, panelAreas, type Protection, type ProtectionDa
 import { attachSheet, setSheetState } from "./sheet";
 import { type CheckServices, SERVICES_META } from "./services";
 import { disputeOf } from "./status";
-import { formatDate, formatNumber, formatPct, lang, sheet, t, tk, tn, ui } from "./strings";
+import { formatDate, formatNumber, formatPct, lang, sheet, t, tk, tl, tn, ui } from "./strings";
 
 type Child = Node | string | null | undefined | false;
 
@@ -34,6 +34,8 @@ export interface PanelCallbacks {
   onToggleStar?: (code: string) => void;
   /** Nearby services (nearby.ts): concelho names and "show on the map". Without it, the block is left out. */
   nearby?: NearbyContext;
+  /** The layer stack (layerstack.ts) of a parish. Without it, the parish panel has no Layers button. */
+  onLayers?: (dicofre: string, opener: HTMLElement) => void;
 }
 
 const OPERATIONS: Operation[] = ["comprar", "arrendar"];
@@ -110,10 +112,9 @@ const creditLink = (href: string, text: string) => h("a", { href, target: "_blan
  * Same credits and links as the map attribution and the About panel. Collapsed behind the header's
  * © (like MapLibre's compact attribution), so it doesn't take the sheet's space.
  */
-function sheetCredit(): HTMLElement {
-  return h(
-    "p",
-    { id: "sheet-credit", class: "sheet-credit", "data-testid": "sheet-credit" },
+/** The boundaries and basemap credits, with links: the sheet credit's start, and the layer stack's credit (layerstack.ts). */
+export function basemapCredits(): (Node | string)[] {
+  return [
     `${ui.sheetBoundaries} `,
     creditLink("https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop", "CAOP 2025"),
     " ©\u00a0DGT, CC\u00a0BY\u00a04.0 · ", // non-breaking spaces keep each "©" with its name when the line wraps
@@ -122,6 +123,14 @@ function sheetCredit(): HTMLElement {
     creditLink("https://www.openmaptiles.org/", "OpenMapTiles"),
     " · ©\u00a0",
     creditLink("https://www.openstreetmap.org/copyright", "OpenStreetMap"),
+  ];
+}
+
+function sheetCredit(): HTMLElement {
+  return h(
+    "p",
+    { id: "sheet-credit", class: "sheet-credit", "data-testid": "sheet-credit" },
+    ...basemapCredits(),
     ` · ${t.creditLead} `,
     ...credits().flatMap((c, i) => [i ? " · " : "", creditLink(c.url, c.label.replace(/ /g, "\u00a0"))]),
     ` · ${tk.creditLead} `,
@@ -428,12 +437,20 @@ export class Panel {
           h("p", { class: "muted" }, ui.notPnctParish),
         );
 
+    let layers: HTMLElement | null = null;
+    if (this.cb.onLayers) {
+      const b = h("button", { type: "button", class: "button button-small layers-button", "aria-label": tl.buttonLabel, title: tl.buttonLabel, "data-testid": "layers-button" }, tl.button);
+      b.addEventListener("click", () => this.cb.onLayers?.(p.dicofre, b));
+      layers = h("p", { class: "layers-row" }, b);
+    }
+
     this.open(
       p.freguesia,
       ui.kickerParish,
       p.dicofre,
       badge(p.pnct, p.disputed),
       disputedNote(p.dicofre),
+      layers,
       facts([
         [ui.factConcelho, p.concelho],
         [ui.factDistrito, p.distrito],
