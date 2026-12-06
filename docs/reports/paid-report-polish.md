@@ -137,7 +137,7 @@ So I replaced the sentence with the cited rule.
 
 ### Tests
 
-`tests/test_report_model.py` gained 10 tests, 43 in total:
+`tests/test_report_model.py` gained 9 tests, 43 in total:
 
 - the PNCT result text for the 3 states × 2 languages, exact strings, with the disputed note present only for the disputed parish;
 - the hazard note has no "suspen…" and cites 82/2021, 56/2023, 49/2022 and the articles (EN and PT);
@@ -165,7 +165,12 @@ That is +7% time and +4.5% size. About 20 MiB is the new text (result line, long
 
 ## Test results (`fix/report-polish`)
 
-SUITE_RESULTS
+- **Worker:** 20 passed, typecheck clean.
+- **pytest:** 357 passed (348 + the 9 new report tests).
+- **Vitest:** 312 passed, `ui-text.guard` included; link snapshot at 0 differences.
+- **e2e:** 208 passed in 15.6 min, no flaky tests.
+
+Fast-forwarded into `main` and pushed. Nothing was deployed.
 
 ## What's left for you to check
 
