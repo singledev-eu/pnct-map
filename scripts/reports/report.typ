@@ -13,6 +13,12 @@
 #set document(title: d.title + " — " + d.freguesia, author: "pnct.singledev.eu")
 #set text(font: "Noto Sans", size: 9.5pt, lang: d.lang, region: if d.lang == "pt" { "PT" } else { "GB" }, fill: ink)
 #set par(justify: false, leading: 0.6em)
+// No line break inside a hyphenated name (Albergaria-a-Velha, Riba-Ul, d'El-Rei, in titles, tables and
+// sentences alike): each run that starts with a capital is boxed. Every hyphenated parish, concelho and
+// facility name has one; lower-case words (aplicam-se) and URLs are left alone, which keeps the PDFs
+// small (boxing every hyphenated run cost ~6% in size). A box rather than U+2011, which Noto Sans has
+// but which copies out of the PDF as U+2011, not as the hyphen of the real name.
+#show regex("\p{Lu}\p{L}*(?:-\p{L}+)+"): it => box(it)
 #set page(
   paper: "a4",
   margin: (x: 18mm, top: 18mm, bottom: 20mm),
@@ -68,6 +74,7 @@
   [
     #facts(d.facts)
     == #d.status.heading
+    #strong(d.status.result) \
     #d.status.legal_line
     #if d.status.disputed_note != none [
       #block(fill: rgb("#fef6e7"), inset: 6pt, radius: 3pt, width: 100%)[

@@ -317,7 +317,17 @@ Non-EEA cards cost Stripe 3.15% + €0.25 (+2% with currency conversion), so abo
 4. **The receipt-email link.** Rely on the success page plus the provider's receipt, or send our own email, which means storing an address briefly?
 5. **Right of withdrawal.** EU buyers of digital content keep a 14-day right unless they expressly consent to immediate delivery and acknowledge losing it. Confirm that the provider's checkout collects that consent (most MoRs do).
 6. **The PT text in general.** It follows the glossary, but a native read of the whole report is worth it before selling.
-7. **Seen on the way, not changed:** `web/src/hash.ts` accepts only all-digit parish codes (`^\d{6}$`), so CAOP codes with letters (e.g. `0302FA`) can't be deep-linked with `#f=`. A separate fix?
+7. ~~**Seen on the way, not changed:** `web/src/hash.ts` accepts only all-digit parish codes (`^\d{6}$`), so CAOP codes with letters (e.g. `0302FA`) can't be deep-linked with `#f=`. A separate fix?~~ **Fixed 2026-12-06** (`fix/hash-letter-codes`, on `main`): `#f=` and shared shortlists accept the 18 letter codes, and their feature-state ids no longer collide (all Barcelos letter codes used to share id 302). See [paid-report-polish.md](paid-report-polish.md).
+
+## Polish (0.1.1, 2026-12-06)
+
+`REPORT_VERSION` 0.1.1 ([paid-report-polish.md](paid-report-polish.md)):
+
+- The Summary states the PNCT result in words, in all three states.
+- The hazard box no longer says the rules were "contested and suspended". Instead it cites the rule as it stands: Decreto-Lei 82/2021, art. 42 and 60, as amended by Decreto-Lei 56/2023. There the high and very high classes are only the *basis* for delimiting the APPS, and the building ban applies inside the APPS once delimited. It also cites Decreto-Lei 49/2022, art. 3: in 2022 the municipal PMDFCI hazard maps were kept in force, after municipalities contested the rules (the act's own preamble says so). Both texts were read in the Diário da República, and the acts are in the Sources table. The site's land check note says the same thing.
+- Hyphenated place names no longer break across lines.
+
+Full run: 125.7 s, 787 MiB.
 
 ## 7. What you must do by hand
 

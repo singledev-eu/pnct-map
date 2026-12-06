@@ -253,7 +253,7 @@ export const pt: Strings = {
     hazardNoneNote: "A carta do ICNF classifica apenas território agrícola, florestal e de matos; as áreas edificadas e a água não têm classe.",
     hazardError: "Não foi possível carregar os dados de perigosidade. Verifique a ligação e tente novamente.",
     hazardNote:
-      "Uma classificação da perigosidade do território, não uma regra de construção: as regras de risco associadas a esta carta foram contestadas e suspensas. O que se pode construir é definido pelo PDM e pela câmara municipal.",
+      "Uma classificação da perigosidade do território, não uma regra de construção. Segundo o Decreto-Lei n.º 82/2021 (art.ºs 42.º e 60.º, na redação do Decreto-Lei n.º 56/2023), as classes alta e muito alta são apenas a base para delimitar as áreas prioritárias de prevenção e segurança (APPS): as restrições à edificação aplicam-se nas APPS delimitadas pelas comissões sub-regionais, não às classes em si. O que se pode construir é definido pelo PDM e pela câmara municipal.",
     blocked: { ren: "REN (Reserva Ecológica Nacional)", broadband: "banda larga fixa e fibra" },
     notCovered: (facts) => `Ainda não verificado: ${facts}. Não foram encontrados dados abertos utilizáveis.`,
     sourcesHeading: "Fontes",

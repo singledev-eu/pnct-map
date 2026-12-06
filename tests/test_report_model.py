@@ -229,3 +229,36 @@ def test_missing_hazard_says_so(inp, lang):
     assert v["land"]["hazard"]["rows"] is None
     assert v["land"]["hazard"]["missing"] == MISSING["hazard_unavailable"][lang]
     assert v["facts"][3][1] == f"— ({MISSING['not_available'][lang]})"
+
+
+RESULT = {
+    ("pnct", "en"): "Result: this parish is PNCT territory.",
+    ("not_pnct", "en"): "Result: this parish is not PNCT territory.",
+    ("disputed", "en"): "Result: not confirmed. The legal definition and the IEFP list disagree, so this report does not treat the parish as PNCT.",
+    ("pnct", "pt"): "Resultado: esta freguesia é território PNCT.",
+    ("not_pnct", "pt"): "Resultado: esta freguesia está fora do PNCT.",
+    ("disputed", "pt"): "Resultado: por confirmar. A definição legal e a lista do IEFP divergem, pelo que este relatório não trata a freguesia como PNCT.",
+}
+
+
+@pytest.mark.parametrize("code", SAMPLES)
+@pytest.mark.parametrize("lang", LANGS)
+def test_pnct_result_in_words(reports, inp, code, lang):
+    v = br.view(reports[code], lang, "/x.png", inp.landcheck_meta["hazard"])
+    assert v["status"]["result"] == RESULT[(SAMPLES[code], lang)]
+    # The disputed note is kept next to the result, and only for the disputed parish.
+    assert (v["status"]["disputed_note"] is not None) == (SAMPLES[code] == "disputed")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_hazard_note_is_cited_not_suspended(lang):
+    note = T[lang]["hazard_note"]
+    assert "suspen" not in note.lower()  # the unsourced "contested and suspended" claim is gone
+    assert "82/2021" in note and "56/2023" in note and "49/2022" in note
+    assert ("art. 42 and 60" in note) if lang == "en" else ("art.ºs 42.º e 60.º" in note)
+
+
+def test_sources_list_the_cited_acts(reports):
+    labels = [s.data.en for s in reports["050520"].sources]
+    assert any("Decreto-Lei 82/2021" in l and "56/2023" in l and "49/2022" in l for l in labels)
+    assert rm.REPORT_VERSION == "0.1.1"

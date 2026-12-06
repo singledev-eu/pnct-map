@@ -205,6 +205,7 @@ def view(r: rm.Report, lang: str, map_path: str, hazard_meta: dict) -> dict:
             "heading": t["status_heading"],
             "kind": s.status,
             "label": t["status"][s.status],
+            "result": t["status_result"][s.status],
             "legal_line": t["status_legal"].format(date=fmt_date(s.status_checked, lang)),
             "disputed_note": t["disputed_note"].format(legal=word[s.legal_status], iefp=word[s.iefp_status]) if s.status == "disputed" else None,
             "sources_label": t["disputed_sources"],

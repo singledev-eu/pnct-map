@@ -249,7 +249,7 @@ export const en: Strings = {
     hazardNoneNote: "The ICNF map classifies only farm, forest and scrub land, so built-up land and water have no class.",
     hazardError: "Could not load the hazard data. Check your connection and try again.",
     hazardNote:
-      "A hazard classification of the land, not a building rule: the risk rules tied to this map were contested and suspended. What may be built is set by the PDM and the câmara.",
+      "A hazard classification of the land, not a building rule. Under Decreto-Lei 82/2021 (art. 42 and 60, as amended by Decreto-Lei 56/2023), the high and very high classes are only the basis for delimiting priority prevention and safety areas (APPS): the building restrictions apply inside the APPS the sub-regional commissions delimit, not to the classes as such. What may be built is set by the PDM and the câmara.",
     blocked: { ren: "REN (Reserva Ecológica Nacional)", broadband: "fixed broadband and fibre" },
     notCovered: (facts) => `Not checked yet: ${facts}. No usable open data was found for them.`,
     sourcesHeading: "Sources",

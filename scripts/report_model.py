@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB_DATA = ROOT / "web/data"
 
 # Bump when the report's content or layout changes; data changes are carried by the data dates.
-REPORT_VERSION = "0.1.0"
+REPORT_VERSION = "0.1.1"
 
 T = TypeVar("T")
 
@@ -342,6 +342,11 @@ def build_sources(inp: Inputs) -> tuple[tuple[Source, ...], dict[str, str]]:
                Label(f"Dataset of {hz['reference_date']}; downloaded from {hz['download_url']} on {hz['fetched']}",
                      f"Dados de {hz['reference_date']}; transferidos de {hz['download_url']} em {hz['fetched']}"),
                Label(hz["licence"]["en"], hz["licence"]["pt"]), hz["download_url"]),
+        Source(Label("Hazard map and building rules: Decreto-Lei 82/2021 (SGIFR), art. 42 and 60, as amended by Decreto-Lei 49/2022 (art. 3) and Decreto-Lei 56/2023",
+                     "Carta de perigosidade e edificação: Decreto-Lei n.º 82/2021 (SGIFR), art.ºs 42.º e 60.º, na redação dos Decretos-Leis n.º 49/2022 (art.º 3.º) e n.º 56/2023"),
+               Label("Diário da República, 1.ª série; read 2026-12-06 (later amendments: Decreto-Lei 6/2025 and 86/2026, art. 79 only)",
+                     "Diário da República, 1.ª série; lido em 06-12-2026 (alterações posteriores: Decretos-Leis n.º 6/2025 e n.º 86/2026, só o art.º 79.º)"),
+               Label("Public legislation", "Legislação pública"), "https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2021-172745166"),
         Source(Label(natura["source"], natura["pt"]["source"]), Label(f"Version {natura['as_of']}", f"Versão {natura['pt']['as_of']}"),
                Label(natura["licence"], natura["pt"]["licence"]), natura["url"]),
         Source(Label("Services and road graph: © OpenStreetMap contributors", "Serviços e rede viária: © contribuidores do OpenStreetMap"),

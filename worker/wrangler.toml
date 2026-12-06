@@ -14,7 +14,7 @@ workers_dev = false
 
 [vars]
 SITE_ORIGIN = "https://pnct.singledev.eu"
-REPORT_VERSION = "0.1.0"
+REPORT_VERSION = "0.1.1"
 STRIPE_PRICE_ID = "<price_test_…>"
 DOWNLOAD_DAYS = "30"
 ORDER_RETENTION_DAYS = "90"

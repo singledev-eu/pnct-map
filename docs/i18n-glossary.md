@@ -100,6 +100,10 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | hazard classes: Very low … Very high | Muito baixa, Baixa, Média, Alta, Muito alta (ICNF's names, from landcheck.meta.json) |
 | Not classified (no hazard class) | Não classificado |
 | hazard classification, not a building rule | classificação da perigosidade, não uma regra de construção |
+| priority prevention and safety areas (APPS) | áreas prioritárias de prevenção e segurança (APPS) (DL 82/2021's term) |
+| building restrictions | restrições à edificação (DL 49/2022's term) |
+| sub-regional commissions | comissões sub-regionais (de gestão integrada de fogos rurais) |
+| Result: this parish is PNCT territory / not PNCT territory / not confirmed | Resultado: esta freguesia é território PNCT / está fora do PNCT / por confirmar |
 | Outside mainland Portugal | Fora de Portugal continental |
 | fixed broadband and fibre | banda larga fixa e fibra |
 | downloaded (a dataset) | transferidos (PT-PT, not "baixados") |
