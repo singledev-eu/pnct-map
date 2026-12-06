@@ -1,0 +1,16 @@
+{
+  "name": "pnct-report-worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "gen:codes": "node scripts/gen-codes.mjs",
+    "dev": "npx -y wrangler@4.149.0 dev"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  }
+}

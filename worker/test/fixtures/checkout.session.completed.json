@@ -1,0 +1,21 @@
+{
+  "id": "evt_test_fixture000000000001",
+  "object": "event",
+  "api_version": "2026-11-17",
+  "created": 1796000000,
+  "livemode": false,
+  "type": "checkout.session.completed",
+  "data": {
+    "object": {
+      "id": "cs_test_fixtureSession0000000000000001",
+      "object": "checkout.session",
+      "mode": "payment",
+      "payment_status": "paid",
+      "status": "complete",
+      "amount_total": 500,
+      "currency": "eur",
+      "client_reference_id": "050520-pt",
+      "metadata": { "dicofre": "050520", "lang": "pt", "report_version": "0.1.0" }
+    }
+  }
+}

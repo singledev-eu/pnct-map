@@ -1,0 +1,30 @@
+# pnct-report Worker: Phase 0 skeleton (docs/reports/paid-report-phase0.md). NOT DEPLOYED.
+# Every value in <ANGLE_BRACKETS> is a placeholder the owner fills in; secrets are never in this file:
+#   npx wrangler@4.149.0 secret put STRIPE_SECRET_KEY       # sk_test_… in Phase 0 (sk_live_… is refused unless ALLOW_LIVE = "yes")
+#   npx wrangler@4.149.0 secret put STRIPE_WEBHOOK_SECRET   # whsec_… from the Stripe webhook endpoint
+#   npx wrangler@4.149.0 secret put TOKEN_SECRET            # e.g. `openssl rand -hex 32`
+name = "pnct-report"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Same origin as the site, so the CSP's connect-src 'self' covers it. A Worker route on the Pages custom
+# domain takes /api/* before Pages does. Uncomment in Phase 1, after the zone check.
+# routes = [{ pattern = "pnct.singledev.eu/api/*", zone_name = "singledev.eu" }]
+
+[vars]
+SITE_ORIGIN = "https://pnct.singledev.eu"
+REPORT_VERSION = "0.1.0"
+STRIPE_PRICE_ID = "<price_test_…>"
+DOWNLOAD_DAYS = "30"
+ORDER_RETENTION_DAYS = "90"
+
+# Private bucket (no public access, no r2.dev URL): npx wrangler@4.149.0 r2 bucket create pnct-reports
+[[r2_buckets]]
+binding = "REPORTS"
+bucket_name = "pnct-reports"
+
+# npx wrangler@4.149.0 kv namespace create ORDERS  -> paste the id
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "<KV_NAMESPACE_ID>"
