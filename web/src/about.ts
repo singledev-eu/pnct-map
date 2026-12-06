@@ -60,7 +60,7 @@ export function renderAbout(dialog: HTMLDialogElement): void {
           link(HAZARD.url, `ICNF, ${HAZARD.title[lang]}`),
           ` (${formatDate(HAZARD.reference_date)}, `,
           link(HAZARD.licence_url, HAZARD.licence[lang]),
-          `). ${tk.hazardNote}`,
+          `). ${tk.hazardNoteFull}`,
         ),
         h(
           "li",

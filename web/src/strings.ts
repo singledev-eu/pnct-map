@@ -138,7 +138,10 @@ export interface CheckStrings {
   hazardNone: string;
   hazardNoneNote: string;
   hazardError: string;
+  /** The land check panel's short note under the hazard class. */
   hazardNote: string;
+  /** The full cited note, for the About dialog (the PDF report has the same text, scripts/report_text.py). */
+  hazardNoteFull: string;
   /** The blocked facts (landcheck.meta.json `blocked`), by id, and the line that lists them. */
   blocked: Record<string, string>;
   notCovered: (facts: string) => string;
