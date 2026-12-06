@@ -7,7 +7,7 @@ PNCT_SHA256 := c286ef77c16321e8c5124eeb92f8d3f0565dbe302787817a91fe526653e7cffc
 PNCT_PDF := data/raw/territorios-pnct-2026-02-04.pdf
 PY := uv run python
 
-.PHONY: all download parse match geo web-data shapes outline protected-fetch protected concelhos-fetch concelhos cities-fetch cities landcheck-fetch landcheck services-fetch services insights-fetch insights test web e2e clean
+.PHONY: all download parse match geo web-data shapes outline protected-fetch protected concelhos-fetch concelhos cities-fetch cities landcheck-fetch landcheck services-fetch services reports insights-fetch insights test web e2e clean
 
 all: web-data shapes outline protected concelhos cities landcheck services test
 
@@ -154,3 +154,10 @@ insights: $(CAOP_GPKG)
 	$(PY) -m insights fetch
 	$(PY) -m insights prepare
 	$(PY) -m insights render --all
+
+# Paid parish reports, Phase 0 (docs/reports/paid-report-phase0.md): one PDF per parish and language into the
+# gitignored data/reports/<version>/, from the committed site data, CAOP and the ICNF hazard GeoTIFF. Not part
+# of `all`. ONLY=050520,160209 renders some parishes, LIMIT=N the first N, JOBS=N sets the workers. Nothing is
+# uploaded: the PDFs go to a private R2 bucket by hand and never into web/public/ or web/data/.
+reports: $(CAOP_GPKG)
+	$(PY) scripts/build_reports.py $(if $(ONLY),--only $(ONLY)) $(if $(LIMIT),--limit $(LIMIT)) $(if $(JOBS),--jobs $(JOBS))

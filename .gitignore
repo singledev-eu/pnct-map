@@ -47,3 +47,6 @@ insights/state/*
 # Nearby services grid (docs/nearby-services/DATA.md): built by `make services`, served by Cloudflare Pages.
 # web/data/services.meta.json names it and stays committed.
 web/public/services/
+# Paid parish reports (docs/reports/paid-report-phase0.md): built by `make reports`, uploaded by hand to a
+# private R2 bucket. Never commit them, never copy them into web/public/ or web/data/ (they would be free).
+data/reports/
