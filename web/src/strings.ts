@@ -298,6 +298,10 @@ export interface UiStrings {
   linksError: string;
   linksDisclaimer: string;
   notPnctParish: string;
+  // paid parish report preview (paid.ts, ?paid=1 only; not on sale)
+  paidHeading: string;
+  paidButton: string;
+  paidNote: string;
   // property links (links.ts)
   linkParish: string;
   linkParishDescription: string;

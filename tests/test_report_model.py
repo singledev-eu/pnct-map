@@ -218,3 +218,14 @@ def test_real_hazard_shares_add_up(code):
     assert all(v >= 0 for v in pct.values())
     if code == "110656":  # Arroios, central Lisbon: almost all built-up, so almost all unclassified
         assert pct["none"] > 90
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_missing_hazard_says_so(inp, lang):
+    """Without the ICNF GeoTIFF the hazard section prints the reason, never shares."""
+    r = rm.build_report(inp, "050520", area_ha=None, hazard_pct=None, generated="2026-12-06")
+    assert r.land.hazard.missing == "hazard_unavailable" and r.summary.area_ha.missing == "not_available"
+    v = br.view(r, lang, "/x.png", inp.landcheck_meta["hazard"])
+    assert v["land"]["hazard"]["rows"] is None
+    assert v["land"]["hazard"]["missing"] == MISSING["hazard_unavailable"][lang]
+    assert v["facts"][3][1] == f"— ({MISSING['not_available'][lang]})"

@@ -126,3 +126,11 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | Nothing mapped here | Nada mapeado aqui |
 | Could not be drawn | Não foi possível desenhar |
 | Drawing… | A desenhar… |
+| Parish report (PDF) (paid report preview, `?paid=1`) | Relatório da freguesia (PDF) |
+| Get the parish report (button) | Obter o relatório da freguesia |
+| not on sale yet / Preview only | ainda não está à venda / Apenas pré-visualização |
+| report version / generated (report footer) | versão do relatório / gerado em |
+| Questions to ask (report checklist) | Perguntas a fazer |
+| land registry certificate / tax record (in the checklist) | certidão permanente do registo predial / caderneta predial (kept in PT in the EN report) |
+| promissory contract | contrato-promessa |
+| Not included / Not covered (report sections) | Não incluído / Não abrangido |

@@ -2377,3 +2377,9 @@ dialog a {
 .services-key[hidden] {
   display: none;
 }
+
+/* Paid parish report preview (paid.ts, ?paid=1 only): the button is disabled until the report is on sale. */
+.paid-report .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

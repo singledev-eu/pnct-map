@@ -37,3 +37,15 @@ Sources behind the committed data in `web/data/` and `data/processed/`. The site
 ## Land check
 
 `scripts/landcheck_config.py` holds the land check's sources (docs/land-check/DATA.md has the Phase 0 findings). v1 builds only the wildfire hazard. REN (DGT SRUP) and fixed broadband (ANACOM) are listed as blocked, with the reasons. The land check panel cites the hazard in ICNF's required form: layer, download URL and download date (`fetched` in `web/data/landcheck.meta.json`).
+
+## Paid parish report: commercial reuse (checked 2026-12-06)
+
+The paid PDF (docs/reports/paid-report-phase0.md) redistributes derived data commercially. What the 2026-12-06 check added:
+
+- **CAOP (DGT):** the CAOP page and DGT's "Condições de utilização" state no reuse licence today (data "disponibilizados sem custos"; footer "Todos os direitos reservados"). dados.gov.pt's terms make CC BY 4.0 the default for State bodies' uploads. The CC BY 4.0 status above stands for the free site, but **re-confirm it from the CAOP 2025 metadata record (or in writing from DGT) before selling**.
+- **ICNF geoCATÁLOGO:** "gratuita e em regime de dados abertos (open data)", "podendo ser utilizada livremente", with the mandatory citation "ICNF, [camada], [URL], [data do descarregamento]". No non-commercial clause; "salvo indicação expressa em contrário" and ICNF may restrict use later. The report prints the citation in that form.
+- **EEA:** legal notice (modified 2026-07-02): materials under CC BY, "for commercial or non-commercial purposes", with the EEA acknowledged in each copy.
+- **INE:** the Catálogo de Publicações 2026 says statistical information may be used under CC BY 4.0 with the source identified (the reuse page itself was in maintenance on the day).
+- **OpenStreetMap:** a PDF is "usually" a Produced Work (OSMF Produced Work guideline); print the credit with the full URL https://www.openstreetmap.org/copyright and say the data is under the ODbL. The derived database behind the drive times is already public (`web/data/services.json`, ODbL).
+- **OpenFreeMap:** ToS of 2026-11-24 allows commercial use but forbids automated collection beyond offline downloads of 3,000 tiles / 50 MB. The report's maps are therefore drawn from CAOP alone, with no basemap tiles.
+- **RNAP:** the ICNF service still states no licence. It stays out of the paid report.
