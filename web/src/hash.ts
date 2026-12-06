@@ -11,6 +11,7 @@
  *   #...&hz=1                       the wildfire hazard overlay switched on
  *   #...&sv=1                       the nearby-services overlay switched on
  */
+import { CONCELHO_CODE, PARISH_CODE } from "./data";
 export const MAP_HASH_KEY = "map";
 
 export interface HashState {
@@ -33,17 +34,18 @@ export interface HashState {
   services: boolean;
 }
 
-function params(): URLSearchParams {
-  return new URLSearchParams(window.location.hash.slice(1));
-}
+type HashKey = "f" | "c" | "d" | "focus" | "pnct" | "pa" | "op" | "t" | "land" | "list" | "chk" | "hz" | "sv";
 
-export function readHash(): HashState {
-  const p = params();
+const params = (hash: string): URLSearchParams => new URLSearchParams(hash.replace(/^#/, ""));
+
+/** The state in a hash ("#f=…&c=…"); the current page's by default. */
+export function readHash(hash: string = window.location.hash): HashState {
+  const p = params(hash);
   const f = p.get("f");
   const c = p.get("c");
   return {
-    parish: f && /^\d{6}$/.test(f) ? f : null,
-    concelho: c && /^\d{4}$/.test(c) ? c : null,
+    parish: f && PARISH_CODE.test(f) ? f : null,
+    concelho: c && CONCELHO_CODE.test(c) ? c : null,
     district: p.get("d"),
     focus: p.get("focus") === "1" || p.get("pnct") === "1",
     overlays: (p.get("pa") ?? "").split(",").filter(Boolean),
@@ -56,14 +58,19 @@ export function readHash(): HashState {
   };
 }
 
-export function writeHash(update: Partial<Record<"f" | "c" | "d" | "focus" | "pnct" | "pa" | "op" | "t" | "land" | "list" | "chk" | "hz" | "sv", string | null>>): void {
-  const p = params();
+/** `hash` with `update` applied (null or "" removes a key), without the leading "#". */
+export function formatHash(hash: string, update: Partial<Record<HashKey, string | null>>): string {
+  const p = params(hash);
   for (const [k, v] of Object.entries(update)) {
     if (v === null || v === undefined || v === "") p.delete(k);
     else p.set(k, v);
   }
   // URLSearchParams encodes "/" (map=z/lat/lng) and "," (land=a,b); keep them readable.
-  const hash = p.toString().replace(/%2F/g, "/").replace(/%2C/g, ",");
+  return p.toString().replace(/%2F/g, "/").replace(/%2C/g, ",");
+}
+
+export function writeHash(update: Partial<Record<HashKey, string | null>>): void {
+  const hash = formatHash(window.location.hash, update);
   const url = `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ""}`;
   window.history.replaceState(window.history.state, "", url);
 }

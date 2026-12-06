@@ -46,8 +46,22 @@ export interface MapData {
   concelhoGeometry: Map<string, Area>;
 }
 
-/** Numeric feature id used for feature-state (dicofre / concelho code as int). */
-export const featureId = (code: string): number => Number.parseInt(code, 10);
+/**
+ * CAOP 2025 parish codes (DICOFRE): the 4-digit concelho code, then 2 digits, or "F" and a capital letter.
+ * The letter form is real: 18 parishes, Barcelos 0302FA–0302FN and Guimarães 0308FA–0308FE
+ * (docs/reports/paid-report-polish.md). data.test.ts checks that this matches every shipped code. A code
+ * that passes is still looked up in the loaded data before anything is selected (main.ts select()).
+ */
+export const PARISH_CODE = /^\d{4}(?:\d{2}|F[A-Z])$/;
+/** Concelho codes (DICO): always 4 digits. */
+export const CONCELHO_CODE = /^\d{4}$/;
+
+/**
+ * Numeric feature id for feature-state. All-digit codes are read as decimal (≤ 189999). A code with
+ * letters is read in base 36: the smallest such parish code ("0101FA") is 1,681,462, above every decimal
+ * id, so no two codes share an id. (Decimal parsing made all of Barcelos' letter codes 302.)
+ */
+export const featureId = (code: string): number => (/^\d+$/.test(code) ? Number.parseInt(code, 10) : Number.parseInt(code, 36));
 
 export const concelhoCode = (dicofre: string): string => dicofre.slice(0, 4);
 

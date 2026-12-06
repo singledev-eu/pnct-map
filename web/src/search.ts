@@ -5,7 +5,7 @@ export type SearchKind = "parish" | "concelho";
 
 export interface SearchItem {
   kind: SearchKind;
-  id: string; // parish: 6-digit dicofre; concelho: 4-digit code (dicofre prefix)
+  id: string; // parish: dicofre (6 characters, data.ts PARISH_CODE); concelho: 4-digit code (dicofre prefix)
   label: string; // parish: freguesia name; concelho: concelho name
   sublabel: string; // "Concelho · Distrito" (in the active language: main.ts rebuilds the items on a switch)
   pnct: boolean; // parish: is PNCT; concelho: has >= 1 PNCT parish

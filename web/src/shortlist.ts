@@ -6,6 +6,7 @@
  * A shared link opens the sender's list as a separate "shared" view: the receiver's own list is not
  * touched until they choose "Add to my shortlist" (which merges, keeping their own entries first).
  */
+import { CONCELHO_CODE, PARISH_CODE } from "./data";
 import { h } from "./panel";
 import { ui } from "./strings";
 
@@ -13,7 +14,8 @@ export const SHORTLIST_KEY = "pnct-map:shortlist";
 /** A cap for links and storage: enough for a real shortlist, short enough for any URL. */
 export const MAX_ITEMS = 60;
 
-const CODE = /^\d{4}(\d{2})?$/;
+/** A parish (DICOFRE, letters included) or a concelho code. */
+const isCode = (s: string) => PARISH_CODE.test(s) || CONCELHO_CODE.test(s);
 
 /** Valid, de-duplicated codes from a list parameter or stored JSON, in order, at most MAX_ITEMS. */
 export function parseCodes(raw: unknown): string[] {
@@ -21,7 +23,7 @@ export function parseCodes(raw: unknown): string[] {
   const out: string[] = [];
   for (const item of items) {
     const code = String(item).trim();
-    if (CODE.test(code) && !out.includes(code)) out.push(code);
+    if (isCode(code) && !out.includes(code)) out.push(code);
     if (out.length >= MAX_ITEMS) break;
   }
   return out;

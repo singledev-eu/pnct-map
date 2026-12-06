@@ -11,7 +11,7 @@
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 
 type PaintProp = Parameters<MapLibreMap["setPaintProperty"]>[1];
-import type { Bounds, MapData } from "./data";
+import { featureId, type Bounds, type MapData } from "./data";
 import type { SlabProtected } from "./protected";
 import type { MapPalette } from "./theme";
 import { edgeQuads, metresPerPixel, sharedEdgeQuads } from "./edges";
@@ -85,7 +85,7 @@ const LOWER_MS = 700;
  * the same selection always lands on the same view and neighbours turn different ways.
  */
 export function view3dFor(code: string, phone: boolean): { pitch: number; bearing: number } {
-  const n = Number.parseInt(code, 10) || 0;
+  const n = featureId(code);
   const magnitude = 8 + ((n * 7) % 8); // 8..15
   return { pitch: phone ? PITCH_PHONE : PITCH, bearing: n % 2 ? magnitude : -magnitude };
 }
