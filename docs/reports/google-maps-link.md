@@ -1,4 +1,4 @@
-# "Open in Google Maps" links (feat/google-maps-link) · 0.14.0, unreleased
+# "Open in Google Maps" links (feat/google-maps-link) · released as 0.14.0 (2026-12-08)
 
 Date: 2026-12-08. Worked unattended; the decisions below were mine. They're listed so you can overrule them.
 
