@@ -65,6 +65,12 @@ export const pt: Strings = {
     langNames: en.ui.langNames, // each language named in itself
     theme: { auto: "Tema: automático (sistema)", light: "Tema: claro", dark: "Tema: escuro" },
     view3d: { on: "Vista 3D: ligada", off: "Vista 3D: desligada", reduced: "Vista 3D: desligada (movimento reduzido ativo)" },
+    gmaps: {
+      label: "Abrir no Google Maps (satélite)",
+      view: "Abrir esta vista no Google Maps (satélite). Abre sem inclinação e com o norte para cima, num novo separador.",
+      check: "Abrir este local no Google Maps (satélite). Abre sem inclinação e com o norte para cima, num novo separador.",
+      note: "Abre sem inclinação e com o norte para cima, num novo separador.",
+    },
     concelhoSub: (distrito) => `Concelho · ${distrito}`,
     pnctYes: "PNCT: sim",
     pnctNo: "PNCT: não",

@@ -108,7 +108,8 @@ test("the language, theme and 3D controls are three different kinds of control",
   await expect(page.getByTestId("view3d-button")).toHaveAttribute("aria-pressed", "true");
   expect(lang.background).not.toBe(view3d.background); // an active language doesn't look like 3D switched on
   expect(lang.radius).not.toBe(view3d.radius);
-  await expect(page.locator("#settings .settings-divider")).toHaveCount(2);
+  // Language · theme · 3D · Google Maps link (gmaps.ts): a divider between each.
+  await expect(page.locator("#settings .settings-divider")).toHaveCount(3);
 });
 
 test("a flat selection keeps a solid outline at every zoom and dims the rest; clearing it restores the map", async ({ page }) => {

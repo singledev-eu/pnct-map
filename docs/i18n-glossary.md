@@ -139,3 +139,6 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | land registry certificate / tax record (in the checklist) | certidão permanente do registo predial / caderneta predial (kept in PT in the EN report) |
 | promissory contract | contrato-promessa |
 | Not included / Not covered (report sections) | Não incluído / Não abrangido |
+| Open in Google Maps (satellite) (link out, gmaps.ts) | Abrir no Google Maps (satélite) ("Google Maps" is a product name, never translated) |
+| this view / this spot (what the link opens) | esta vista / este local |
+| flat and north-up (no tilt, north at the top) | sem inclinação e com o norte para cima |

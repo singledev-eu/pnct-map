@@ -4,6 +4,9 @@
  * and accessible name stating the current state ("Theme: Auto (system)"), and a "3D" toggle button
  * (aria-pressed; disabled under prefers-reduced-motion, drill.ts). The header stays visible
  * when the phone legend is collapsed, so both are one tap away without opening anything.
+ * Last, "Open in Google Maps": a link (not a button) to the visible area in Google's satellite view
+ * (gmaps.ts). main.ts keeps its href current (every `a[data-gmaps="view"]`), so a middle click or
+ * "copy link" gets the view too.
  */
 import { h } from "./panel";
 import { LANGS, ui, type Lang } from "./strings";
@@ -24,10 +27,18 @@ const ICONS: Record<ThemePref, [string, Record<string, string>][]> = {
   dark: [["path", { d: "M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z", fill: "none" }]],
 };
 
-function icon(pref: ThemePref): SVGSVGElement {
+/** A map pin with a small arrow out (the link opens another site), same line style. */
+const GMAPS_ICON: [string, Record<string, string>][] = [
+  ["path", { d: "M9 17.5s-5-4.6-5-8.6a5 5 0 0 1 8.6-3.5", fill: "none" }],
+  ["path", { d: "M9 17.5s3.1-2.9 4.4-6", fill: "none" }],
+  ["circle", { cx: "9", cy: "9", r: "1.8", fill: "none" }],
+  ["path", { d: "M14 2.5h3.5V6M17.5 2.5l-4.2 4.2", fill: "none", "stroke-linejoin": "round" }],
+];
+
+function icon(pref: ThemePref | "gmaps"): SVGSVGElement {
   const svg = document.createElementNS(SVG, "svg");
   for (const [k, v] of Object.entries({ viewBox: "0 0 20 20", width: "18", height: "18", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
-  for (const [tag, attrs] of ICONS[pref]) {
+  for (const [tag, attrs] of pref === "gmaps" ? GMAPS_ICON : ICONS[pref]) {
     const el = document.createElementNS(SVG, tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     svg.append(el);
@@ -42,7 +53,7 @@ export interface SettingsControls {
 
 export function mountSettings(
   root: HTMLElement,
-  state: { lang: () => Lang; theme: () => ThemePref; view3d: () => { on: boolean; reduced: boolean } },
+  state: { lang: () => Lang; theme: () => ThemePref; view3d: () => { on: boolean; reduced: boolean }; mapsUrl: () => string },
   on: { lang: (next: Lang) => void; cycleTheme: () => void; toggle3d: () => void },
 ): SettingsControls {
   const langButtons = LANGS.map((l) => {
@@ -60,7 +71,8 @@ export function mountSettings(
   // Three concerns, three shapes (style.css): a segmented language choice, a round theme icon and a
   // pill-shaped 3D switch, with a divider between them.
   const divider = () => h("span", { class: "settings-divider", "aria-hidden": "true" });
-  root.replaceChildren(langGroup, divider(), themeButton, divider(), view3dButton);
+  const mapsLink = h("a", { class: "gmaps-button", href: state.mapsUrl(), target: "_blank", rel: "noopener noreferrer", "data-gmaps": "view", "data-testid": "gmaps-view" }, icon("gmaps"));
+  root.replaceChildren(langGroup, divider(), themeButton, divider(), view3dButton, divider(), mapsLink);
 
   const render = () => {
     langGroup.setAttribute("aria-label", ui.langLabel);
@@ -81,6 +93,8 @@ export function mountSettings(
     view3dButton.disabled = reduced;
     view3dButton.setAttribute("aria-label", label);
     view3dButton.title = label;
+    mapsLink.setAttribute("aria-label", ui.gmaps.view);
+    mapsLink.title = ui.gmaps.view;
   };
   render();
   return { render };

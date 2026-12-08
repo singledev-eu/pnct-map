@@ -11,6 +11,7 @@ import { DURATION_3D, FILL_3D, load3dPref, PHONE_QUERY, REDUCED_MOTION_QUERY, sa
 import { MAP_HASH_KEY, readHash, writeHash, type HashState } from "./hash";
 import { addHazardLayer, addLayers, addOverlays, addServicesLayer, appLayers, HAZARD_SOURCE, removeHazardLayer, removeServicesLayer, SERVICES_FADE, applyFilter, CONCELHO_FILL, CONCELHO_SLAB, CONCELHO_SOURCE, HOVER_POP, overlaySource, PARISH_FILL, PARISH_SLAB, PARISH_SOURCE, patternImages, setOverlayVisibility, setPatternImages, setSelectedSeat, withAppLayers, type FilterState, type OverlayState } from "./layers";
 import { mountSettings } from "./controls";
+import { viewUrl } from "./gmaps";
 import { applyStatic, initialLang, rememberLang } from "./i18n";
 import { mountIntro } from "./intro";
 import { LayerStack } from "./layerstack";
@@ -217,9 +218,35 @@ renderLegendSource();
 $("about-open").addEventListener("click", () => aboutDialog.showModal());
 const intro = mountIntro($("intro"), () => aboutDialog.showModal());
 let onLangChange = () => {};
+/**
+ * The visible map's padding (the toolbar, the panel or sheet) for the Google Maps links: the fit
+ * padding until start() replaces it with the measured area (checkArea, as the land check uses).
+ */
+let visiblePadding = () => fitPadding(panelOpen);
+/** "Open in Google Maps" for what the viewer sees: the visible area's centre and scale (gmaps.ts), not map.getCenter(). */
+const viewMapsUrl = (): string => {
+  const el = map.getContainer();
+  const { lng, lat } = map.getCenter();
+  return viewUrl([lng, lat], map.getZoom(), { width: el.clientWidth, height: el.clientHeight }, visiblePadding(), { pitch: map.getPitch(), bearing: map.getBearing(), fov: map.getVerticalFieldOfView() });
+};
+/** Brings every view link (toolbar, parish and concelho panels) up to date with the camera and layout. */
+const refreshViewLinks = () => {
+  const links = document.querySelectorAll<HTMLAnchorElement>('a[data-gmaps="view"]');
+  if (!links.length) return;
+  const url = viewMapsUrl();
+  for (const a of links) a.href = url;
+};
+// And right before one is used (a press, a key, focus), in case the layout moved without a camera move.
+for (const type of ["pointerdown", "focusin", "click"]) {
+  document.addEventListener(type, (e) => {
+    if (e.target instanceof Element && e.target.closest('a[data-gmaps="view"]')) refreshViewLinks();
+  }, true);
+}
+map.on("moveend", refreshViewLinks);
+window.addEventListener("resize", refreshViewLinks);
 const settings = mountSettings(
   $("settings"),
-  { lang: () => lang, theme: () => themePref, view3d: () => ({ on: view3dPref, reduced: reducedMotion.matches }) },
+  { lang: () => lang, theme: () => themePref, view3d: () => ({ on: view3dPref, reduced: reducedMotion.matches }), mapsUrl: viewMapsUrl },
   {
     lang: (next: Lang) => {
       setLang(next);
@@ -391,6 +418,7 @@ function start(data: MapData): void {
       isStarred: (code) => shortlist?.has(code) ?? false,
       onToggleStar: (code) => shortlist?.toggle(code),
       nearby: { concelhoName: (code) => data.concelhos.get(code)?.name, onShow: (f) => showFacility(f) },
+      viewMapsUrl,
       onLayers: (dicofre, opener) => layerStack.open(dicofre, opener),
     },
     searchOptions,
@@ -884,6 +912,9 @@ function start(data: MapData): void {
     const el = map.getContainer();
     return visibleArea({ width: el.clientWidth, height: el.clientHeight }, { toolbar: layoutBox(toolbarEl), panel: layoutBox(panelEl), bottomBar: layoutBox(legendEl), narrow: isNarrow() });
   };
+  visiblePadding = () => checkArea().padding;
+  // Opening, closing or dragging the panel or sheet moves the visible area's centre.
+  new ResizeObserver(refreshViewLinks).observe(panelEl);
   /** Puts the keyboard crosshair at the centre of the visible map; data-centre-x/y are read by the e2e tests. */
   function placeCrosshair(): void {
     if (!checkMode) return;

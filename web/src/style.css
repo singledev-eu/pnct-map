@@ -773,7 +773,8 @@ body:not([data-level="parish"]) .legend-parish {
 
 .lang-option,
 .theme-button,
-.view3d-button {
+.view3d-button,
+.gmaps-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -807,6 +808,14 @@ body:not([data-level="parish"]) .legend-parish {
   width: 28px;
   border-radius: 50%;
   color: var(--text);
+}
+
+/* "Open in Google Maps" (controls.ts): a round icon link like the theme button. */
+.gmaps-button {
+  width: 28px;
+  border-radius: 50%;
+  color: var(--text);
+  text-decoration: none;
 }
 
 .view3d-button {
@@ -843,7 +852,8 @@ body:not([data-level="parish"]) .legend-parish {
 
 .lang-option:not([aria-pressed="true"]):hover,
 .view3d-button:not([aria-pressed="true"]):not(:disabled):hover,
-.theme-button:hover {
+.theme-button:hover,
+.gmaps-button:hover {
   background: var(--hover);
   color: var(--text);
 }
@@ -854,7 +864,8 @@ body:not([data-level="parish"]) .legend-parish {
 
 .lang-option:focus-visible,
 .view3d-button:focus-visible,
-.theme-button:focus-visible {
+.theme-button:focus-visible,
+.gmaps-button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   position: relative; /* above the neighbouring button */
@@ -1261,6 +1272,43 @@ body:not([data-level="parish"]) .legend-parish {
 .stat-delta strong {
   color: var(--text);
   font-size: 12px;
+}
+
+/* "Open in Google Maps (satellite) ↗" in the panels (panel.ts gmapsLink). */
+.gmaps-row {
+  margin: 4px 0 10px;
+}
+
+.gmaps-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Phones and touch screens: 44 px tap targets for the Google Maps links. The toolbar icon keeps its
+   32 px circle in the layout; negative margins let its 44 px box overlap the gap around it. */
+@media (max-width: 640px), (pointer: coarse) {
+  .gmaps-link {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25em; /* flex drops the space before the arrow */
+    min-height: 44px;
+  }
+
+  .gmaps-row {
+    margin: 0 0 6px;
+  }
+
+  .gmaps-button {
+    width: 44px;
+    height: 44px;
+    margin: -6px;
+    background: radial-gradient(circle, var(--hover-tap, transparent) 15.5px, transparent 16px);
+  }
+
+  .gmaps-button:hover {
+    --hover-tap: var(--hover);
+    background: radial-gradient(circle, var(--hover-tap) 15.5px, transparent 16px);
+  }
 }
 
 /* Phones: comfortable tap targets for the contact links. */
@@ -2382,4 +2430,22 @@ dialog a {
 .paid-report .button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* Phones: with the Google Maps link the legend header grew by ~49 px, which ran it into the zoom
+   buttons (360 px), off the screen (320 px), and left the expanded attribution beside it too narrow to
+   fit on screen (390 px). So on phones the settings lose their dividers and most of their gaps; the
+   three kinds of control (segmented, round, pill) still tell the concerns apart. */
+@media (max-width: 640px) {
+  .settings {
+    gap: 2px;
+  }
+
+  .settings-divider {
+    display: none;
+  }
+
+  .legend-header {
+    gap: 4px;
+  }
 }

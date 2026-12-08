@@ -249,6 +249,12 @@ export interface UiStrings {
   theme: Record<ThemePref, string>;
   /** 3D button ("3D", drill.ts): accessible name and tooltip stating the current state; contains "3D". */
   view3d: { on: string; off: string; reduced: string };
+  /**
+   * "Open in Google Maps" links (gmaps.ts): `label` the visible text in the panels; `view` / `check`
+   * the toolbar button's accessible name and the tooltips (they say the view opens flat and north-up,
+   * as Google's URL has no tilt or bearing); `note` the same for screen readers after a panel label.
+   */
+  gmaps: { label: string; view: string; check: string; note: string };
   // tooltip and search
   concelhoSub: (distrito: string) => string;
   pnctYes: string;

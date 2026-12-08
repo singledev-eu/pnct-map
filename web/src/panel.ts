@@ -1,5 +1,6 @@
 import { concelhoCard, concelhoDetails } from "./concelho";
 import { contrast } from "./contrast";
+import { checkUrl } from "./gmaps";
 import type { Concelho, Parish } from "./data";
 import { LAND_FILTERS, type Operation, type PropertyType, type SearchOptions } from "./idealista";
 import { BLOCKED, formatPoint, HAZARD, hazardClass, type HazardResult } from "./landcheck";
@@ -37,6 +38,8 @@ export interface PanelCallbacks {
   nearby?: NearbyContext;
   /** The layer stack (layerstack.ts) of a parish. Without it, the parish panel has no Layers button. */
   onLayers?: (dicofre: string, opener: HTMLElement) => void;
+  /** "Open in Google Maps" for the visible map (main.ts). Without it, the parish and concelho panels have no such link. */
+  viewMapsUrl?: () => string;
 }
 
 const OPERATIONS: Operation[] = ["comprar", "arrendar"];
@@ -104,6 +107,22 @@ function renderLinks(list: HTMLElement, links: PropertyLink[]): void {
       ),
     ),
   );
+}
+
+/**
+ * "Open in Google Maps (satellite) ↗" (gmaps.ts), in a new tab. `view`: the visible map, its href kept
+ * current by main.ts (data-gmaps="view"); otherwise a fixed point (the land check).
+ */
+function gmapsLink(href: string, kind: "view" | "check"): HTMLElement {
+  const title = kind === "view" ? ui.gmaps.view : ui.gmaps.check;
+  const a = h(
+    "a",
+    { href, target: "_blank", rel: "noopener noreferrer", class: "gmaps-link", title, "data-gmaps": kind, "data-testid": `gmaps-${kind}-link` },
+    ui.gmaps.label,
+    h("span", { "aria-hidden": "true" }, " ↗"),
+    h("span", { class: "visually-hidden" }, ` ${ui.gmaps.note}`),
+  );
+  return h("p", { class: "gmaps-row" }, a);
 }
 
 const creditLink = (href: string, text: string) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
@@ -457,6 +476,7 @@ export class Panel {
         [ui.factDistrito, p.distrito],
         [ui.factDicofre, p.dicofre],
       ]),
+      this.cb.viewMapsUrl ? gmapsLink(this.cb.viewMapsUrl(), "view") : null,
       h("section", {}, h("h3", {}, ui.concelhoCoverage), coverage(c), showConcelho),
       concelhoDetails(c),
       this.cb.nearby ? nearbySection("parishes", p.dicofre, this.cb.nearby) : null,
@@ -494,6 +514,7 @@ export class Panel {
         [ui.factDistrito, c.distrito],
         [ui.factParishes, String(c.parishCount)],
       ]),
+      this.cb.viewMapsUrl ? gmapsLink(this.cb.viewMapsUrl(), "view") : null,
       h(
         "section",
         {},
@@ -536,6 +557,7 @@ export class Panel {
     });
     const share = h("div", { class: "check-share" }, field, copy, copyStatus);
     const where = h("p", { class: "muted check-coords", "data-testid": "check-coords" }, coords(point.lat, point.lon));
+    const maps = gmapsLink(checkUrl(point.lat, point.lon), "check");
 
     const sources = h(
       "section",
@@ -561,7 +583,7 @@ export class Panel {
 
     if (!p || !c || !hazard) {
       this.pendingPeek = checkPeek(tk.outsideTitle, null, null);
-      this.open(tk.outsideTitle, tk.kicker, null, where, h("p", { "data-testid": "check-outside" }, tk.outsideBody), share, sources);
+      this.open(tk.outsideTitle, tk.kicker, null, where, maps, h("p", { "data-testid": "check-outside" }, tk.outsideBody), share, sources);
       this.root.dataset.check = "outside";
       return;
     }
@@ -598,7 +620,7 @@ export class Panel {
 
     this.pendingPeek = checkPeek(p.freguesia, p, hazard);
     const nearby = services && this.cb.nearby ? nearbyCheckSection(services, this.cb.nearby) : null;
-    this.open(p.freguesia, tk.kicker, null, where, share, pnct, hazardSection, nearby, notCovered, property, sources);
+    this.open(p.freguesia, tk.kicker, null, where, maps, share, pnct, hazardSection, nearby, notCovered, property, sources);
     this.root.dataset.check = "inside";
   }
 }

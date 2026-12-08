@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0 (unreleased)
+
+### For users
+
+- **Open in Google Maps (satellite):** a map-pin icon at the end of the legend header (next to PT | EN, the theme and 3D) opens what you see in Google Maps' satellite view, in a new tab. The parish and concelho panels have the same link ("Open in Google Maps (satellite) ↗" / "Abrir no Google Maps (satélite) ↗"), and the land check opens the checked spot, close up (Google zoom 17). The view is centred on the middle of the map you can actually see (not behind the side panel or the phone sheet, and the ground in the middle of a tilted 3D view). Google's link has no tilt or rotation, so it opens flat and north-up; the tooltip says so. Only the coordinates and a zoom are sent ([report](docs/reports/google-maps-link.md)).
+
+### Infrastructure
+
+- `web/src/gmaps.ts`: the documented Maps URL (`api=1`, `map_action=map`, `basemap=satellite`), coordinates to 6 decimals, Google zoom = MapLibre zoom + 1 (512 vs 256 px tiles; checked against Google at two zooms), clamped to 0–21; `visibleCenter` finds the visible area's ground centre and its scale with a pitch (camera.ts `groundOffset`). No CSP change (a plain link out).
+- Tests: Vitest with hand-computed fixtures (`gmaps.test.ts`), a Playwright spec (`gmaps-link.spec.ts`, desktop and phone × EN and PT, hrefs checked against MapLibre's own `unproject`), review shots (`scripts/gmaps_shots.mjs`).
+- Phones (≤ 640 px): the legend header drops its dividers and tightens its gaps, so with the extra icon it stays as wide as before (clear of the zoom buttons and the expanded attribution).
+
 ## 0.13.0 (2026-12-05)
 
 ### For users

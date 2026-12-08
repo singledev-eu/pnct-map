@@ -60,6 +60,12 @@ export const en: Strings = {
     langNames: { pt: "Português (PT)", en: "English (EN)" },
     theme: { auto: "Theme: Auto (system)", light: "Theme: Light", dark: "Theme: Dark" },
     view3d: { on: "3D view: on", off: "3D view: off", reduced: "3D view: off (reduced motion is on)" },
+    gmaps: {
+      label: "Open in Google Maps (satellite)",
+      view: "Open this view in Google Maps (satellite). It opens flat and north-up, in a new tab.",
+      check: "Open this spot in Google Maps (satellite). It opens flat and north-up, in a new tab.",
+      note: "Opens flat and north-up, in a new tab.",
+    },
     concelhoSub: (distrito) => `Concelho · ${distrito}`,
     pnctYes: "PNCT: yes",
     pnctNo: "PNCT: no",

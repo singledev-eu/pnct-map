@@ -6,7 +6,7 @@ import outlineJson from "../data/outline.json";
  * unit-tested without a map). MapLibre's world is TILE_SIZE · 2^zoom pixels wide.
  */
 export const MAINLAND: Bounds = [-9.53, 36.95, -6.18, 42.16];
-const TILE_SIZE = 512;
+export const TILE_SIZE = 512;
 /** Concelho level below minZoom + LEVEL_OFFSET: 4× the country-fit scale, about one district on screen. */
 export const LEVEL_OFFSET = 2;
 /**
@@ -39,10 +39,10 @@ export interface Size {
 }
 
 /** Mercator x/y in world units (0..1, y grows southwards). */
-const mercX = (lng: number) => (lng + 180) / 360;
-const mercY = (lat: number) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
-const lngOf = (x: number) => x * 360 - 180;
-const latOf = (y: number) => (360 / Math.PI) * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) - 90;
+export const mercX = (lng: number) => (lng + 180) / 360;
+export const mercY = (lat: number) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
+export const lngOf = (x: number) => x * 360 - 180;
+export const latOf = (y: number) => (360 / Math.PI) * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) - 90;
 
 /**
  * Zoom at which `b` just fits the padded viewport (what map.fitBounds would pick). With a `bearing`
@@ -261,7 +261,7 @@ export function constrainView(center: [number, number], zoom: number, limits: Vi
 // transform padding). "Screen-aligned" ground axes are the map's axes turned by the bearing: u to
 // the screen's right, v towards the screen's bottom (the camera).
 
-const eyeDistance = (view: View) => view.height / 2 / Math.tan((view.fov * Math.PI) / 360);
+export const eyeDistance = (view: View) => view.height / 2 / Math.tan((view.fov * Math.PI) / 360);
 
 /**
  * The screen position (px from the container centre, x right, y down) of a point at world offset
