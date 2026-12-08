@@ -85,7 +85,11 @@ Date: 2026-12-08. Worked unattended; the decisions below were mine. They're list
 
 ## Release
 
-RELEASE_PLACEHOLDER
+- Branch `feat/google-maps-link` was fast-forwarded into `main` (3ec87c5) after the full suite passed, and both are pushed.
+- **Preview**: `npm run deploy:preview` (it ran test:all again: 357 / 325 / 222 passed, no flaky tests). Deployment `bc50844e`, https://preview.pnct-map.pages.dev (also https://bc50844e.pnct-map.pages.dev).
+- **Remote e2e** against https://preview.pnct-map.pages.dev/: **222 passed** in 9.8 min, no flaky tests, including the 14 new Google Maps link tests.
+- **Not deployed to production**, as asked. 0.14.0 stays "unreleased" in the CHANGELOG and is not tagged.
+- To check on the phone: the pin icon in the legend; the legend without dividers; the link in a parish panel and in a land check (expand the peek); that Google opens in satellite at the place shown.
 
 ## Open questions
 
