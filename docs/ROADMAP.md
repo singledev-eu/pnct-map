@@ -86,6 +86,7 @@ Later, not built:
 ## Backlog
 
 - Protected areas v2: other restriction layers (REN, RAN, PDM zoning), per-site tooltips.
+- Mobile coverage in the land check (idea 2026-12-09): operator-reported 2G/3G/4G/5G coverage per point, from ANACOM (GEO.ANACOM, quarterly; June 2026 data published). Not checked yet: likely the same view-only ArcGIS/WMS as fixed broadband (`Rede_Fixa`). Steps: (1) Phase 0 on ANACOM's mobile layer and any dados.gov.pt dataset (query? download? licence?); (2) if blocked, add `mobile` to `landcheck_config.BLOCKED` with watches, so the UI says "not checked yet" and the Pi watcher reports a change; (3) ask ANACOM for the fixed and mobile coverage files in one Lei 26/2016 request; (4) meanwhile a "Check coverage at GEO.ANACOM" link in the land check panel (at the tapped point, if GEO.ANACOM takes coordinates in the URL). Not OpenCellID: tower locations are not coverage (no invented values).
 - Concelho card v2: câmara contacts for the 93 concelhos without PNCT parishes; a yearly refresh of the INE estimates (mid-June) and an `--online` re-check of the contacts. Rents (INE: 45–78 concelhos confidential), IMI (no openly licensed source; left out) and Junta contacts (a curation project): [07](reports/night/07-concelho-card-v2.md).
 - Relief (hillshade and terrain, `task/05-terrain`, off by default) and a LiDAR slope layer (`docs/06-lidar-slope`): waiting for Mapterhorn's terms and a DGT data-centre login.
 - Slow bearing swing after a selection (`task/09-bearing-swing`, behind `?swing=1`): not released.
