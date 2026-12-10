@@ -28,6 +28,7 @@ source cell at 93.3% of random points) or large (z12: 35.1 MiB).
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
@@ -216,6 +217,18 @@ def tree_sha256(directory: Path) -> tuple[str, int, int]:
     return digest.hexdigest(), len(files), total
 
 
+@contextlib.contextmanager
+def removed_on_failure(tmp: Path):
+    """Removes the hidden temp dir tmp when the block fails or is interrupted (Ctrl-C), so no
+    .tiles-*/.cells-*/.grid-* folder is left in web/public/ for the deploy guard to refuse.
+    On success publish() has already moved it to its final name."""
+    try:
+        yield tmp
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+
+
 def publish(tmp: Path, prefix: str) -> tuple[str, str, int, int]:
     """Moves a built directory to PUBLIC_DIR/<prefix>-<sha8>; drops older versions."""
     sha, files, total = tree_sha256(tmp)
@@ -240,12 +253,14 @@ def build(source: cfg.RasterSource = cfg.HAZARD) -> dict:
     cfg.PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
 
     tiles_tmp = Path(tempfile.mkdtemp(dir=cfg.PUBLIC_DIR, prefix=".tiles-"))
-    filled = write_tiles(classes, transform, crs, source, tiles_tmp)
-    tiles_name, tiles_sha, tiles_files, tiles_bytes = publish(tiles_tmp, "hazard")
+    with removed_on_failure(tiles_tmp):
+        filled = write_tiles(classes, transform, crs, source, tiles_tmp)
+        tiles_name, tiles_sha, tiles_files, tiles_bytes = publish(tiles_tmp, "hazard")
 
     cells_tmp = Path(tempfile.mkdtemp(dir=cfg.PUBLIC_DIR, prefix=".cells-"))
-    present = write_cells(classes, cells_tmp)
-    cells_name, cells_sha, cells_files, cells_bytes = publish(cells_tmp, "hazard-cells")
+    with removed_on_failure(cells_tmp):
+        present = write_cells(classes, cells_tmp)
+        cells_name, cells_sha, cells_files, cells_bytes = publish(cells_tmp, "hazard-cells")
     chunk_rows, chunk_cols = chunk_grid(classes.shape)
     print(f"  {cells_files} of {chunk_rows * chunk_cols} chunks hold a class")
     if -transform.e != transform.a:

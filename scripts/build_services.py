@@ -44,7 +44,7 @@ from pyproj import Transformer
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import services_config as cfg  # noqa: E402
-from build_hazard import publish as publish_dir, tree_sha256  # noqa: E402,F401
+from build_hazard import publish as publish_dir, removed_on_failure, tree_sha256  # noqa: E402,F401
 from fetch_services import pbf_path  # noqa: E402
 from services_graph import Graph, cached_roads, haversine  # noqa: E402
 
@@ -491,10 +491,7 @@ def build() -> dict:
                 w.writerow([cat, i, f["name"], f"{f['lon']:.6f}", f"{f['lat']:.6f}", f["concelho"], f["ref"], round(f.get("snap_m", 0))])
     log(f"wrote {cfg.OUT_WEB} ({cfg.OUT_WEB.stat().st_size / 1024:.0f} KiB)")
 
-    cfg.PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(dir=cfg.PUBLIC_DIR, prefix=".grid-"))
-    spec["present"] = write_grid(spec, rc, grid_values, tmp)
-    name, sha, files, total = publish_into(tmp, "grid")
+    name, sha, files, total = publish_grid(spec, rc, grid_values)
     report["sizes"] = {"services_json_bytes": cfg.OUT_WEB.stat().st_size, "grid_files": files, "grid_bytes": total}
 
     meta = {
@@ -524,6 +521,16 @@ def build() -> dict:
     cfg.REPORT_JSON.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     log(f"wrote {cfg.REPORT_JSON}; total {timings['total']:.0f} s, peak RSS {report['peak_rss_mib']} MiB")
     return report
+
+
+def publish_grid(spec: dict, rc, grid_values) -> tuple[str, str, int, int]:
+    """Writes the grid chunks into a hidden temp dir and publishes it as grid-<sha8>; the temp
+    dir is removed if writing or publishing fails (removed_on_failure)."""
+    cfg.PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(dir=cfg.PUBLIC_DIR, prefix=".grid-"))
+    with removed_on_failure(tmp):
+        spec["present"] = write_grid(spec, rc, grid_values, tmp)
+        return publish_into(tmp, "grid")
 
 
 def publish_into(tmp: Path, prefix: str):
