@@ -70,6 +70,9 @@ test.describe("phone portrait (390×844)", () => {
     await expectAttributionContent(attribution);
     await expectApart(attribution, legend);
     await expectApart(attribution, page.locator(".maplibregl-ctrl-group")); // zoom buttons
+    // The expanded text is narrow here; however many credits it holds, it scrolls inside a capped
+    // box instead of growing under the toolbar, so the ⓘ toggle stays tappable.
+    await expectApart(attribution, page.locator(".toolbar"));
 
     // A second tap collapses it again.
     await button.tap();

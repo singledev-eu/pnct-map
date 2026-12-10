@@ -709,6 +709,16 @@ body:not([data-level="parish"]) .legend-parish {
   max-width: calc(100vw - var(--controls-right, 0px) - var(--legend-right, 0px) - 10px - 8px);
 }
 
+/* On a phone that width is narrow, so the expanded credits can be taller than the screen and push
+   the ⓘ toggle under the toolbar. Cap the text's height (clear of the top toolbar and the bottom
+   controls) and scroll the text only, so the toggle stays at the top of the box and tappable. */
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner {
+  max-height: max(120px, calc(100vh - 340px));
+  max-height: max(120px, calc(100dvh - 340px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .legend {
   position: absolute;
   z-index: 5;
