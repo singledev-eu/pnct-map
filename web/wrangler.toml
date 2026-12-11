@@ -1,0 +1,22 @@
+# Cloudflare Pages project pnct-map (deployed from web/ by `npm run deploy` / `deploy:preview`).
+# Since the fake-door test (docs/reports/fake-door.md) this file is the project's configuration:
+# wrangler applies it on every deploy. The static site is unchanged; Pages Functions in functions/api/
+# (same origin, /api/* only) write to D1. Top level = production; [env.preview] = preview deployments,
+# with their own database so test submissions never mix with real ones. D1 IDs aren't secrets.
+name = "pnct-map"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-12"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pnct-interest"
+database_id = "fce3d243-789e-4954-b605-6361fe994a34"
+migrations_dir = "migrations"
+
+[env.preview]
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "pnct-interest-preview"
+database_id = "700d3f99-08a9-4aeb-b80d-d36fbbba0d82"
+migrations_dir = "migrations"

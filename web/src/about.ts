@@ -73,6 +73,13 @@ export function renderAbout(dialog: HTMLDialogElement): void {
         ),
       ),
       h("p", { class: "muted" }, a.notAffiliated),
+      // The fake-door test's privacy note (fakedoor.ts links here).
+      h(
+        "section",
+        { id: "about-privacy", "data-testid": "about-privacy" },
+        h("h3", {}, a.privacyHeading),
+        h("ul", {}, ...a.privacy.map((item) => h("li", {}, h("strong", {}, item.lead), " ", ...fill(item.body, { contact: a.privacyContact })))),
+      ),
       h("button", { type: "submit", class: "button" }, a.close),
     ),
   );

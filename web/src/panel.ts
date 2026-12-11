@@ -11,6 +11,7 @@ import { credits, loadProtection, panelAreas, type Protection, type ProtectionDa
 import { attachSheet, setSheetState } from "./sheet";
 import { type CheckServices, SERVICES_META } from "./services";
 import { disputeOf } from "./status";
+import { reportBar } from "./fakedoor";
 import { formatDate, formatNumber, formatPct, lang, sheet, t, tk, tl, tn, ui } from "./strings";
 
 type Child = Node | string | null | undefined | false;
@@ -312,11 +313,15 @@ export class Panel {
 
   /** The land check's one-row peek for the next open(): the phone sheet opens with only that row. */
   private pendingPeek: HTMLButtonElement | null = null;
+  /** The panel's foot for the next open() (fakedoor.ts: the full land report button), or none. */
+  private pendingCta: HTMLElement | null = null;
 
   /** `code`: the starrable parish/concelho, or null (the land check has no star). */
   private open(title: string, kicker: string, code: string | null, ...body: Child[]): void {
     const peek = this.pendingPeek;
     this.pendingPeek = null;
+    const cta = this.pendingCta;
+    this.pendingCta = null;
     const star = h("button", { type: "button", class: "panel-star", "data-testid": "panel-star" });
     star.addEventListener("click", () => {
       if (code) this.cb.onToggleStar?.(code);
@@ -335,7 +340,7 @@ export class Panel {
       this.root.classList.toggle("sheet-credit-open", open);
     });
     const header = h("header", { class: "panel-header" }, h("div", {}, h("p", { class: "kicker" }, kicker), h("h2", { "data-testid": "panel-title" }, title)), h("div", { class: "panel-actions" }, ...(this.cb.onToggleStar && code ? [star] : []), credits, close));
-    this.root.replaceChildren(handle, ...(peek ? [peek] : []), header, sheetCredit(), h("div", { class: "panel-body" }, ...body));
+    this.root.replaceChildren(handle, ...(peek ? [peek] : []), header, sheetCredit(), h("div", { class: "panel-body" }, ...body), ...(cta ? [cta] : []));
     delete this.root.dataset.check; // showCheck sets it after opening
     this.root.classList.remove("sheet-credit-open");
     // A new selection in an open sheet keeps its height; a sheet that was closed opens at half, or
@@ -464,6 +469,7 @@ export class Panel {
       layers = h("p", { class: "layers-row" }, b);
     }
 
+    this.pendingCta = reportBar("parish", p.dicofre);
     this.open(
       p.freguesia,
       ui.kickerParish,
@@ -505,6 +511,7 @@ export class Panel {
       parishes = h("section", {}, h("h3", {}, ui.pnctParishes), list);
     }
 
+    this.pendingCta = reportBar("concelho", c.code);
     this.open(
       c.name,
       ui.kickerConcelho,
@@ -619,6 +626,7 @@ export class Panel {
       : h("section", { "data-testid": "property-search" }, h("h3", {}, ui.propertySearch), h("p", { class: "muted" }, ui.notPnctParish));
 
     this.pendingPeek = checkPeek(p.freguesia, p, hazard);
+    this.pendingCta = reportBar("check", p.dicofre);
     const nearby = services && this.cb.nearby ? nearbyCheckSection(services, this.cb.nearby) : null;
     this.open(p.freguesia, tk.kicker, null, where, maps, share, pnct, hazardSection, nearby, notCovered, property, sources);
     this.root.dataset.check = "inside";

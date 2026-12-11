@@ -139,6 +139,14 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | land registry certificate / tax record (in the checklist) | certidão permanente do registo predial / caderneta predial (kept in PT in the EN report) |
 | promissory contract | contrato-promessa |
 | Not included / Not covered (report sections) | Não incluído / Não abrangido |
+| Get the full land report: €19 (fake-door button, fakedoor.ts) | Obter o relatório completo do terreno: 19 € (price after the number, as `Intl` formats pt-PT) |
+| Full land reports aren’t available yet (dialog title) | Os relatórios completos do terreno ainda não estão disponíveis |
+| planning data (what a full report would add) | informação de ordenamento do território |
+| Email (field label) / email (noun in text) | E-mail / e-mail |
+| Notify me (submit) | Avisem-me |
+| Email me once when reports launch (consent) | Enviem-me um e-mail, uma única vez, quando os relatórios forem lançados |
+| Privacy note (link) / Privacy (About heading) | Nota de privacidade / Privacidade |
+| No tracking, no sharing | Sem rastreio nem partilha |
 | Open in Google Maps (satellite) (link out, gmaps.ts) | Abrir no Google Maps (satélite) ("Google Maps" is a product name, never translated) |
 | this view / this spot (what the link opens) | esta vista / este local |
 | flat and north-up (no tilt, north at the top) | sem inclinação e com o norte para cima |

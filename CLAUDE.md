@@ -43,6 +43,11 @@ Unofficial map of the mainland Portugal parishes covered by the PNCT (Programa N
   - `check_deploy_target.mjs` (run by `deploy` and `deploy:preview` first, and again after the build, right before wrangler): refuses to deploy to `pnct-map` unless all three checks pass: no `DEPLOY_FORBIDDEN` file at the repo root, `origin` is `singledev-eu/pnct-map`, and nothing in `web/public/` or `web/dist/` matches a prefix in `web/deploy-forbidden-dirs.txt`. This repo has neither file; a checkout that must never be deployed here commits them, so the deploy is refused by the scripts, not just by convention.
   - `check_public_dirs.mjs` (run by `deploy` and `deploy:preview`): refuses to deploy when `web/public/` holds a data directory that no `web/data/*.meta.json` `"dir"` names, since Vite would upload it with the site.
 - `web/public/`: `_headers` (caching, CSP, security headers), icons, OG image, robots.txt, sitemap.xml.
+- **Fake-door test** ([docs/reports/fake-door.md](docs/reports/fake-door.md)): `web/src/fakedoor.ts` puts "Get the full land report: €19" (`PRICE_EUR`) at the foot of the land check, parish and concelho panels. Nothing is sold: a click sends a fire-and-forget `POST /api/click` and opens a dialog that says reports aren't available yet and offers one email when they launch (`POST /api/interest`, explicit consent, privacy note in About `#about-privacy`).
+  - Backend: Cloudflare Pages Functions in the same Pages project, `web/functions/api/{click,interest}.ts` (same origin, only `/api/*` runs a Function); the logic is `web/api/handlers.ts`.
+  - Data: D1, configured in `web/wrangler.toml` (now the Pages project's configuration, applied on every deploy): `pnct-interest` (production) and `pnct-interest-preview` (preview deployments), schema in `web/migrations/` (`npx -y wrangler@4.149.0 d1 migrations apply <db> --remote`, plus `--env preview` for the preview database).
+  - Privacy: no cookies, user IDs, IPs or user agents; nothing is logged with the email; emails are deleted on request, after launch, or after 12 months. Changing the consent sentence means bumping `CONSENT_TEXT_VERSION` in `api/handlers.ts`.
+  - Results: `npm run interest:report` (counts only; `-- --export` writes the emails to the gitignored `.artifacts/interest/` and prints only the path; `-- --preview` reads the preview database).
 - `web/analytics.ts`: Cloudflare Web Analytics, injected at build time only with `CF_WEB_ANALYTICS_TOKEN` (env or gitignored `web/.env.production.local`; never in code). It records no query strings or hash routes (README "Analytics").
 - `docs/`: `ROADMAP.md`, `i18n-glossary.md` (EN → PT terms), `reports/<task>.md` (one per task), screenshots and perf data.
 
@@ -67,6 +72,7 @@ E2E_BASE_URL=https://pnct.singledev.eu/ npm run test:e2e:remote   # e2e against 
 E2E_SLOW_BASEMAP_MS=4000 npm run test:e2e   # stress: delays tiles.openfreemap.org requests by 0–4 s
 node scripts/e2e-flaky-report.mjs     # re-print flaky tests (with trace paths) from the last run
 
+cd web && npm run interest:report     # fake-door counts from D1 (-- --preview, -- --export)
 cd web && npm run deploy:preview      # test:all, build, deploy to https://preview.pnct-map.pages.dev
 cd web && npm run deploy              # same, to production (main). Only after the user confirms.
 ```
