@@ -297,8 +297,16 @@ test.describe("check mode on a touch screen (390×844)", () => {
     await expect(page.getByTestId("panel-title")).toBeHidden();
     const peekBox = (await peek.boundingBox())!;
     expect(peekBox.height).toBeGreaterThanOrEqual(44);
-    const rows = await peek.evaluate((el) => new Set([...el.children].filter((c) => (c as HTMLElement).offsetParent && !c.classList.contains("visually-hidden")).map((c) => Math.round((c as HTMLElement).getBoundingClientRect().top / 10))).size);
-    expect(rows).toBe(1);
+    // One row: every visible child's vertical centre within 4 px of the first's (badges and text differ
+    // in height, so their tops differ by a few px; rounding tops into 10 px buckets split them).
+    const centres = await peek.evaluate((el) =>
+      [...el.children].filter((c) => (c as HTMLElement).offsetParent && !c.classList.contains("visually-hidden")).map((c) => {
+        const r = (c as HTMLElement).getBoundingClientRect();
+        return r.top + r.height / 2;
+      }),
+    );
+    expect(centres.length).toBeGreaterThanOrEqual(3);
+    for (const y of centres) expect(Math.abs(y - centres[0])).toBeLessThanOrEqual(4);
     await expect(page.getByTestId("check-live")).toHaveText(/^PNCT: (yes|no)\. Hazard: .+\. .+$/);
     const height = await visibleHeight(page);
     info.annotations.push({ type: "visible map height (390×844, peek open)", description: `${Math.round(height)} px` });
