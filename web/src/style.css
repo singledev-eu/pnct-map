@@ -719,6 +719,38 @@ body:not([data-level="parish"]) .legend-parish {
   overscroll-behavior: contain;
 }
 
+/* Phones (compact attribution): beside the legend that box is only ~50 px wide, so long words
+   ("OpenFreeMap", "OpenStreetMap") were clipped. Show the expanded credits as a full-width card just
+   above the legend bar and the bottom-right controls instead, styled like the legend; the ⓘ stays
+   put below it to collapse it. main.ts measures --credits-bottom (from the screen bottom: above the
+   legend and the controls, so it includes the safe-area inset they keep) and --credits-top (below the
+   toolbar and the intro); the height is capped between them and the text scrolls, as above. */
+@media (max-width: 640px) {
+  /* MapLibre gives every control transform: translate(0), which would make it the fixed box's
+     containing block; drop it on the expanded attribution so the box is placed on the screen. */
+  .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
+    transform: none;
+    padding: 2px 24px 2px 0; /* MapLibre's collapsed padding: just the ⓘ, no empty pill beside it */
+  }
+
+  .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner {
+    position: fixed;
+    z-index: 6; /* over the map controls and the legend (5), under the toolbar (10) */
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: var(--credits-bottom, calc(120px + env(safe-area-inset-bottom)));
+    box-sizing: border-box;
+    max-height: max(48px, calc(100vh - var(--credits-bottom, 120px) - var(--credits-top, 120px)));
+    max-height: max(48px, calc(100dvh - var(--credits-bottom, 120px) - var(--credits-top, 120px)));
+    padding: 8px 10px;
+    background: var(--legend-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow-wrap: break-word; /* a very long word wraps instead of being clipped */
+  }
+}
+
 .legend {
   position: absolute;
   z-index: 5;

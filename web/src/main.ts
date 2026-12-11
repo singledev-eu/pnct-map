@@ -206,6 +206,20 @@ const trackLegend = () => document.documentElement.style.setProperty("--legend-r
 new ResizeObserver(trackLegend).observe(legendEl);
 window.addEventListener("resize", trackLegend);
 
+// On phones that space is ~50 px, too narrow for the expanded compact credits ("OpenStreetMap" was
+// cut off), so style.css shows them full width just above the legend and the bottom-right controls
+// (the ⓘ, zoom, "All") and below the toolbar. These two distances place and cap that box.
+const toolbarBox = document.querySelector<HTMLElement>(".toolbar")!;
+const bottomRight = map.getContainer().querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right")!;
+const placeCredits = () => {
+  const root = document.documentElement.style;
+  const above = Math.min(legendEl.getBoundingClientRect().top, bottomRight.getBoundingClientRect().top);
+  root.setProperty("--credits-bottom", `${Math.ceil(window.innerHeight - above + 8)}px`);
+  root.setProperty("--credits-top", `${Math.ceil(toolbarBox.getBoundingClientRect().bottom + 8)}px`);
+};
+for (const el of [legendEl, toolbarBox, bottomRight]) new ResizeObserver(placeCredits).observe(el);
+window.addEventListener("resize", placeCredits);
+
 // ---- language and theme controls (legend header) ---------------------------------
 // Usable from the first paint, before the map data is in. A language switch re-renders in place
 // (no reload): the static page, the controls, the attribution and About here, the rest through

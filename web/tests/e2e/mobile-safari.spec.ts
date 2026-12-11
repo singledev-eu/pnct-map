@@ -60,6 +60,16 @@ test.describe("phone 375 px with iPhone safe-area insets", () => {
     await expect(page.getByTestId("theme-button")).toBeInViewport({ ratio: 1 });
     expect((await rect(page, ".maplibregl-ctrl-bottom-right")).bottom).toBeLessThanOrEqual(h - INSETS.bottom);
 
+    // The expanded credits (full width above the legend chip and the controls) clear both insets,
+    // the toolbar and the legend chip.
+    await page.locator(".maplibregl-ctrl-attrib-button").tap();
+    await expect(page.locator(".maplibregl-ctrl-attrib-inner")).toBeVisible();
+    const credits = await rect(page, ".maplibregl-ctrl-attrib-inner");
+    expect(credits.top).toBeGreaterThanOrEqual((await rect(page, ".toolbar")).bottom);
+    expect(credits.bottom, "credits above the legend chip (so above the bottom inset)").toBeLessThanOrEqual(legend.top);
+    expect(credits.bottom).toBeLessThanOrEqual(h - INSETS.bottom);
+    await page.locator(".maplibregl-ctrl-attrib-button").tap();
+
     // The expanded legend still fits between the insets.
     await page.locator("#legend-toggle").click();
     const open = await rect(page, ".legend");
