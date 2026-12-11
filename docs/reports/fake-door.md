@@ -1,5 +1,16 @@
 # Fake-door test: "Get the full land report: €19" (2026-12-11)
 
+> **Update, same day:** follow-ups in [fake-door-followups.md](fake-door-followups.md): the contact link (point 1 below is done), panel views as the denominator, the consent version on repeat sign-ups, `interest:purge` for deletion, 405 on other methods, and the `?paid=1` preview retired.
+
+## Pass mark
+
+The owner's pass mark, set on 2026-12-11. Build the paid report only if, over the **first 4 weeks of production data** (from the production deploy that ships `/api/view`), **both** hold:
+
+- **click/view rate ≥ 2%**: clicks on "Get the full land report: €19" per panel open (`clicks/views` in the "Total" line of `npm run interest:report`);
+- **emails ≥ 20**: sign-ups with consent (`emails` in the same line).
+
+Read the totals, not one source or day; the per-source rows show where the demand comes from (and whether the concelho panel's button earns its place).
+
 ## Summary
 
 **Done**
