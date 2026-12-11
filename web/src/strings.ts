@@ -307,10 +307,6 @@ export interface UiStrings {
   linksError: string;
   linksDisclaimer: string;
   notPnctParish: string;
-  // paid parish report preview (paid.ts, ?paid=1 only; not on sale)
-  paidHeading: string;
-  paidButton: string;
-  paidNote: string;
   // the fake-door test (fakedoor.ts): the full land report isn't available yet
   fakeDoor: {
     /** The panel button, with the price ("€19" / "19 €"). */
@@ -358,10 +354,9 @@ export interface UiStrings {
     /** {openfreemap}, {openmaptiles}, {osm}. */
     basemap: string;
     notAffiliated: string;
-    /** The privacy note (#about-privacy): items with a bold lead; {contact} is privacyContact. */
+    /** The privacy note (#about-privacy): items with a bold lead; {contact} is the mailto link (about.ts CONTACT_EMAIL). */
     privacyHeading: string;
     privacy: { lead: string; body: string }[];
-    privacyContact: string;
     close: string;
   };
 }

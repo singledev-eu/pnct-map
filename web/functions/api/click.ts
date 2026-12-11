@@ -1,4 +1,4 @@
-// POST /api/click (Pages Function): the logic is in api/handlers.ts.
-import { handleClick, type Env } from "../../api/handlers";
+// /api/click (Pages Function): POST only; the logic is in api/handlers.ts.
+import { handleClick, onlyPost, type Env } from "../../api/handlers";
 
-export const onRequestPost = (context: { request: Request; env: Env }): Promise<Response> => handleClick(context.request, context.env);
+export const onRequest = ({ request, env }: { request: Request; env: Env }): Promise<Response> => onlyPost(request, () => handleClick(request, env));

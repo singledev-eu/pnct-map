@@ -14,6 +14,8 @@ import { formatDate, lang, t, tk, tn, ui } from "./strings";
 const IEFP_LIST = "https://www.iefp.pt/documents/10181/4287418/Territorios+PNCT_04-02-2026.pdf";
 const CAOP = "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop";
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
+/** The privacy note's contact (the fake-door test's emails: questions and deletion requests). */
+export const CONTACT_EMAIL = "contact@singledev.eu";
 
 const link = (href: string, text: string) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 
@@ -78,7 +80,7 @@ export function renderAbout(dialog: HTMLDialogElement): void {
         "section",
         { id: "about-privacy", "data-testid": "about-privacy" },
         h("h3", {}, a.privacyHeading),
-        h("ul", {}, ...a.privacy.map((item) => h("li", {}, h("strong", {}, item.lead), " ", ...fill(item.body, { contact: a.privacyContact })))),
+        h("ul", {}, ...a.privacy.map((item) => h("li", {}, h("strong", {}, item.lead), " ", ...fill(item.body, { contact: h("a", { href: `mailto:${CONTACT_EMAIL}` }, CONTACT_EMAIL) })))),
       ),
       h("button", { type: "submit", class: "button" }, a.close),
     ),

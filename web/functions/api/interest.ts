@@ -1,4 +1,4 @@
-// POST /api/interest (Pages Function): the logic is in api/handlers.ts.
-import { handleInterest, type Env } from "../../api/handlers";
+// /api/interest (Pages Function): POST only; the logic is in api/handlers.ts.
+import { handleInterest, onlyPost, type Env } from "../../api/handlers";
 
-export const onRequestPost = (context: { request: Request; env: Env }): Promise<Response> => handleInterest(context.request, context.env);
+export const onRequest = ({ request, env }: { request: Request; env: Env }): Promise<Response> => onlyPost(request, () => handleInterest(request, env));

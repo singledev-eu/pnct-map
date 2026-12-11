@@ -112,9 +112,6 @@ export const en: Strings = {
     linksError: "Could not load the search area. Please try again.",
     linksDisclaimer: "Links open idealista.pt in a new tab. This site isn't affiliated with Idealista.",
     notPnctParish: "This parish isn't in the PNCT list, so there are no property-search links for it.",
-    paidHeading: "Parish report (PDF)",
-    paidButton: "Get the parish report",
-    paidNote: "Preview only: the report isn't on sale yet. The map, the facts and the links stay free.",
     fakeDoor: {
       button: (price) => `Get the full land report: ${price}`,
       title: "Full land reports aren’t available yet",
@@ -157,9 +154,9 @@ export const en: Strings = {
         { lead: "Who runs this site:", body: "Mike Kostenko (singledev.eu). Contact: {contact}." },
         {
           lead: "What’s collected:",
-          body: "only if you ask to hear when full land reports launch: your email, which button you used (land check, parish or concelho), the language, the parish or concelho code, and the time. A click on that button alone records the same, without any email.",
+          body: "only if you ask to hear when full land reports launch: your email, which button you used (land check, parish or concelho), the language, the parish or concelho code, and the time. Opening a land check, parish or concelho panel, and a click on that button, record the same without any email, once per panel per visit.",
         },
-        { lead: "Why:", body: "to send you one email when reports launch, and to count how many people want them. Nothing else." },
+        { lead: "Why:", body: "to send you one email when reports launch, and to count how many people see the button and want the reports. Nothing else." },
         { lead: "How long:", body: "until reports launch and that email is sent, or 12 months at most; then it’s deleted." },
         { lead: "Deletion:", body: "write to {contact} from that address and it’s deleted." },
         {
@@ -167,7 +164,6 @@ export const en: Strings = {
           body: "no cookies, no user IDs, no IP addresses or browser details are stored, and your email is never shared or sold. It’s stored with Cloudflare, which hosts this site. Visit counts come from Cloudflare Web Analytics, which sets no cookies.",
         },
       ],
-      privacyContact: "[TODO: contact address]",
       close: "Close",
     },
   },

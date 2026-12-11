@@ -116,9 +116,6 @@ export const pt: Strings = {
     linksError: "Não foi possível carregar a área de pesquisa. Tente novamente.",
     linksDisclaimer: "As ligações abrem o idealista.pt num novo separador. Este site não está associado ao Idealista.",
     notPnctParish: "Esta freguesia não consta da lista do PNCT, por isso não tem ligações de pesquisa de imóveis.",
-    paidHeading: "Relatório da freguesia (PDF)",
-    paidButton: "Obter o relatório da freguesia",
-    paidNote: "Apenas pré-visualização: o relatório ainda não está à venda. O mapa, os dados e as ligações continuam gratuitos.",
     fakeDoor: {
       button: (price) => `Obter o relatório completo do terreno: ${price}`,
       title: "Os relatórios completos do terreno ainda não estão disponíveis",
@@ -161,9 +158,9 @@ export const pt: Strings = {
         { lead: "Quem gere este site:", body: "Mike Kostenko (singledev.eu). Contacto: {contact}." },
         {
           lead: "O que é recolhido:",
-          body: "só se pedir para ser avisado quando os relatórios completos do terreno forem lançados: o seu e-mail, o botão que usou (verificação do local, freguesia ou concelho), o idioma, o código da freguesia ou do concelho e a hora. Um clique nesse botão, sem mais, regista o mesmo, sem qualquer e-mail.",
+          body: "só se pedir para ser avisado quando os relatórios completos do terreno forem lançados: o seu e-mail, o botão que usou (verificação do local, freguesia ou concelho), o idioma, o código da freguesia ou do concelho e a hora. Abrir um painel de verificação do local, freguesia ou concelho, e um clique nesse botão, registam o mesmo sem qualquer e-mail, uma vez por painel em cada visita.",
         },
-        { lead: "Para quê:", body: "para lhe enviar um único e-mail quando os relatórios forem lançados e para contar quantas pessoas os querem. Nada mais." },
+        { lead: "Para quê:", body: "para lhe enviar um único e-mail quando os relatórios forem lançados e para contar quantas pessoas veem o botão e querem os relatórios. Nada mais." },
         { lead: "Durante quanto tempo:", body: "até os relatórios serem lançados e esse e-mail ser enviado, ou 12 meses no máximo; depois é apagado." },
         { lead: "Apagar:", body: "escreva para {contact} a partir desse endereço e o e-mail é apagado." },
         {
@@ -171,7 +168,6 @@ export const pt: Strings = {
           body: "sem cookies, sem identificadores de utilizador, sem endereços IP nem dados do navegador guardados, e o seu e-mail nunca é partilhado nem vendido. Fica guardado na Cloudflare, que aloja este site. As contagens de visitas vêm do Cloudflare Web Analytics, que não usa cookies.",
         },
       ],
-      privacyContact: "[TODO: endereço de contacto]",
       close: "Fechar",
     },
   },

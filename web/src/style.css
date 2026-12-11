@@ -2594,11 +2594,6 @@ dialog.interest {
   overflow-y: auto;
 }
 
-/* Paid parish report preview (paid.ts, ?paid=1 only): the button is disabled until the report is on sale. */
-.paid-report .button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
 
 /* Phones: with the Google Maps link the legend header grew by ~49 px, which ran it into the zoom
    buttons (360 px), off the screen (320 px), and left the expanded attribution beside it too narrow to

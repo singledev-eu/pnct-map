@@ -3,9 +3,11 @@
 // doesn't support this repo's Vitest 5 (see worker/README.md); the handlers use only Request/Response,
 // so calling them from Node against Miniflare's D1 exercises the same SQL.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { CONSENT_TEXT_VERSION, MAX_BODY, handleClick, handleInterest, type D1Like } from "../api/handlers";
-import { onRequestPost as clickRoute } from "../functions/api/click";
-import { onRequestPost as interestRoute } from "../functions/api/interest";
+import { CONSENT_TEXT_VERSION, MAX_BODY, handleClick, handleInterest, handleView, type D1Like } from "../api/handlers";
+import { onRequest as clickRoute } from "../functions/api/click";
+import { onRequest as interestRoute } from "../functions/api/interest";
+import { onRequest as viewRoute } from "../functions/api/view";
+import { onRequest as otherRoute } from "../functions/api/[[path]]";
 
 // Node's modules and Miniflare, typed here: the project has no @types/node.
 const mod = <T>(name: string) => import(/* @vite-ignore */ name) as Promise<T>;
@@ -34,7 +36,9 @@ beforeAll(async () => {
     ],
   });
   db = await mf.getD1Database("DB");
-  const sql = readFileSync(new URL("../migrations/0001_fake_door.sql", import.meta.url), "utf8")
+  const sql = ["0001_fake_door.sql", "0002_views.sql"]
+    .map((name) => readFileSync(new URL(`../migrations/${name}`, import.meta.url), "utf8"))
+    .join(";\n")
     .replace(/--.*$/gm, "")
     .split(";")
     .map((s) => s.trim())
@@ -45,9 +49,11 @@ afterAll(() => mf?.dispose());
 beforeEach(async () => {
   await db.prepare("DELETE FROM clicks").run();
   await db.prepare("DELETE FROM interest").run();
+  await db.prepare("DELETE FROM views").run();
 });
 
-const rows = async (table: "clicks" | "interest") => (await db.prepare(`SELECT * FROM ${table} ORDER BY id`).all()).results;
+const rows = async (table: "clicks" | "interest" | "views") => (await db.prepare(`SELECT * FROM ${table} ORDER BY id`).all()).results;
+const request = (path: string, method: string) => new Request(`https://pnct.example/api/${path}`, { method });
 const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
   new Request(`https://pnct.example/api/${path}`, {
     method: "POST",
@@ -90,6 +96,35 @@ describe("POST /api/click", () => {
   });
 });
 
+describe("POST /api/view", () => {
+  it("stores one view per request (the page dedupes), like a click, and answers 204", async () => {
+    const r = await viewRoute({ request: post("view", { source: "parish", lang: "pt", price_eur: 19, parish_code: "170810" }), env: env() });
+    expect(r.status).toBe(204);
+    expect(await r.text()).toBe("");
+    expect(r.headers.get("set-cookie")).toBeNull();
+    expect((await handleView(post("view", { source: "concelho", lang: "en", price_eur: 19 }), env())).status).toBe(204);
+    const stored = await rows("views");
+    expect(stored.map(({ source, lang, price_eur, parish_code }) => ({ source, lang, price_eur, parish_code }))).toEqual([
+      { source: "parish", lang: "pt", price_eur: 19, parish_code: "170810" },
+      { source: "concelho", lang: "en", price_eur: 19, parish_code: null },
+    ]);
+    expect(Object.keys(stored[0]).sort()).toEqual(["id", "lang", "parish_code", "price_eur", "source", "ts"]);
+    expect(await rows("clicks")).toEqual([]); // a view is not a click
+  });
+
+  it.each([
+    ["source", { ...CLICK, source: "home" }],
+    ["lang", { ...CLICK, lang: "es" }],
+    ["price", { ...CLICK, price_eur: 0 }],
+    ["parish", { ...CLICK, parish_code: "17081" }],
+  ])("refuses a bad %s (400) and stores nothing", async (field, body) => {
+    const r = await handleView(post("view", body), env());
+    expect(r.status).toBe(400);
+    expect(await error(r)).toBe(field);
+    expect(await rows("views")).toEqual([]);
+  });
+});
+
 describe("POST /api/interest", () => {
   it("stores a valid sign-up (email trimmed and lower-cased, the consent text version) and answers 204", async () => {
     const r = await interestRoute({ request: post("interest", INTEREST), env: env() });
@@ -111,6 +146,18 @@ describe("POST /api/interest", () => {
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({ ...first, ts: expect.any(String) });
     expect(String(all[0].ts) > String(first.ts)).toBe(true);
+  });
+
+  it("a repeat sign-up also stores the current consent text version (the text agreed to most recently)", async () => {
+    await db
+      .prepare("INSERT INTO interest (ts, email, source, lang, price_eur, parish_code, consent_text_version) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind("2026-01-01T00:00:00.000Z", "someone@example.org", "parish", "pt", 19, "050505", "2026-01-01")
+      .run();
+    expect((await handleInterest(post("interest", INTEREST), env())).status).toBe(204);
+    const all = await rows("interest");
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ consent_text_version: CONSENT_TEXT_VERSION, source: "parish", lang: "pt" });
+    expect(String(all[0].ts) > "2026-01-01T00:00:00.000Z").toBe(true);
   });
 
   it("a filled-in honeypot (website) gets a fake 204 and stores nothing", async () => {
@@ -163,9 +210,31 @@ describe("POST /api/interest", () => {
   });
 });
 
-describe("both endpoints: body limits and format", () => {
+describe("all endpoints: methods, body limits and format", () => {
+  it.each(["GET", "HEAD", "PUT", "DELETE", "OPTIONS"])("%s on any /api/* path gets 405 with Allow: POST, never the site's HTML", async (method) => {
+    const routes = [
+      clickRoute({ request: request("click", method), env: env() }),
+      viewRoute({ request: request("view", method), env: env() }),
+      interestRoute({ request: request("interest", method), env: env() }),
+      Promise.resolve(otherRoute({ request: request("anything/else", method) })),
+    ];
+    for (const r of await Promise.all(routes)) {
+      expect(r.status).toBe(405);
+      expect(r.headers.get("allow")).toBe("POST");
+      expect(r.headers.get("content-type")).toBe("application/json");
+    }
+    expect(await rows("clicks")).toEqual([]);
+  });
+
+  it("POST to an unknown /api/* path gets 404", async () => {
+    const r = otherRoute({ request: post("nothing", CLICK) });
+    expect(r.status).toBe(404);
+    expect(await error(r)).toBe("not_found");
+  });
+
   it.each([
     ["click", handleClick],
+    ["view", handleView],
     ["interest", handleInterest],
   ] as const)("%s: refuses a body over 2 KB (413), declared or not, and non-JSON (415/400)", async (path, handler) => {
     const big = JSON.stringify({ ...INTEREST, pad: "x".repeat(MAX_BODY) });
@@ -182,6 +251,7 @@ describe("both endpoints: body limits and format", () => {
       expect(await error(r)).toBe("json");
     }
     expect(await rows("clicks")).toEqual([]);
+    expect(await rows("views")).toEqual([]);
     expect(await rows("interest")).toEqual([]);
   });
 
@@ -192,6 +262,7 @@ describe("both endpoints: body limits and format", () => {
     expect(r.status).toBe(500);
     expect(await error(r)).toBe("server");
     expect((await handleClick(post("click", CLICK), broken)).status).toBe(500);
+    expect((await handleView(post("view", CLICK), broken)).status).toBe(500);
     expect(JSON.stringify(spy.mock.calls)).not.toMatch(/example\.org|someone/i);
     spy.mockRestore();
   });

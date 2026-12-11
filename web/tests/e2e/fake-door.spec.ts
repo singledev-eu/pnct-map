@@ -15,11 +15,15 @@ const TITLE = { en: "Full land reports aren’t available yet", pt: "Os relatór
 const SUCCESS = { en: "Thanks, we’ll email you once.", pt: "Obrigado, vamos enviar-lhe um único e-mail." };
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
-type Calls = { click: Record<string, unknown>[]; interest: Record<string, unknown>[] };
+type Calls = { view: Record<string, unknown>[]; click: Record<string, unknown>[]; interest: Record<string, unknown>[] };
 
 /** Records the API bodies; /api/interest answers `interest` (default 204). */
 async function mockApi(page: Page, interest: { status: number; body?: string } = { status: 204 }): Promise<Calls> {
-  const calls: Calls = { click: [], interest: [] };
+  const calls: Calls = { view: [], click: [], interest: [] };
+  await page.route("**/api/view", (route) => {
+    calls.view.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204 });
+  });
   await page.route("**/api/click", (route) => {
     calls.click.push(route.request().postDataJSON());
     return route.fulfill({ status: 204 });
@@ -60,6 +64,8 @@ for (const [device, use] of [
           await expect(button).toBeVisible();
           await expect(button).toHaveText(BUTTON[lang]);
           await expect(button).toBeInViewport({ ratio: 1 });
+          await expect.poll(() => calls.view.length).toBe(1);
+          expect(calls.view[0]).toEqual({ source: panel.source, lang, price_eur: 19, parish_code: panel.code });
 
           await button.click();
           const dialog = page.getByTestId("interest-dialog");
@@ -91,6 +97,36 @@ for (const [device, use] of [
 
 test.describe("dialog behaviour (desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("a view is sent once per panel per page view: reopening a panel or switching language doesn't count again", async ({ page }) => {
+    const errors = trackErrors(page);
+    const calls = await mockApi(page);
+    await openPanel(page, "en", "#f=170810");
+    await expect.poll(() => calls.view.length).toBe(1);
+    const go = async (hash: string, title: string) => {
+      await page.evaluate((h) => (window.location.hash = h), hash);
+      await expect(page.getByTestId("panel-title")).toHaveText(title);
+    };
+    await go("#c=1708", "Peso da Régua");
+    await go("#f=170810", "Vilarinho dos Freires"); // reopened: not counted again
+    await page.getByTestId("lang-pt").click(); // re-rendered in PT: not counted again
+    await expect(page.getByTestId("report-button")).toHaveText(BUTTON.pt);
+    await go(`#chk=${PEDROGAO}`, "Pedrógão Grande");
+    await go("#c=1708", "Peso da Régua"); // reopened: not counted again
+    await page.waitForTimeout(300); // give a wrong extra beacon the time to show up
+    expect(calls.view).toEqual([
+      { source: "parish", lang: "en", price_eur: 19, parish_code: "170810" },
+      { source: "concelho", lang: "en", price_eur: 19, parish_code: "1708" },
+      { source: "check", lang: "pt", price_eur: 19, parish_code: "101302" },
+    ]);
+    expect(calls.click).toEqual([]); // opening isn't clicking
+    // A new page view counts again.
+    await page.reload();
+    await waitForParishes(page);
+    await expect.poll(() => calls.view.length).toBe(4);
+    expect(calls.view[3]).toMatchObject({ source: "concelho", parish_code: "1708" });
+    expect(errors).toEqual([]);
+  });
 
   test("Esc closes it and focus returns to the button; Tab stays inside", async ({ page }) => {
     await mockApi(page);
@@ -164,6 +200,11 @@ test.describe("dialog behaviour (desktop)", () => {
     await expect(privacy.getByRole("heading")).toHaveText("Privacy");
     await expect(privacy).toContainText("Mike Kostenko (singledev.eu)");
     await expect(privacy).toContainText("12 months at most");
+    const contact = privacy.getByRole("link", { name: "contact@singledev.eu" });
+    await expect(contact).toHaveCount(2); // who runs the site, and deletion
+    await expect(contact.first()).toHaveAttribute("href", "mailto:contact@singledev.eu");
+    await expect(privacy).toContainText("Opening a land check, parish or concelho panel");
+    await expect(privacy).not.toContainText("TODO");
     await page.keyboard.press("Escape"); // closes About only
     await expect(page.getByTestId("interest-dialog")).toBeVisible();
     await expect(page.getByTestId("interest-email")).toHaveValue("buyer@example.org");

@@ -18,6 +18,11 @@ const SLOW_BASEMAP_MS = Number(process.env.E2E_SLOW_BASEMAP_MS ?? 0);
 
 export const test = base.extend({
   page: async ({ page }, use) => {
+    // The fake-door API (/api/view on every panel open, /api/click, /api/interest): answered here with
+    // 204 so the static e2e server's 404s don't show up as console errors, and a run against a
+    // deployed site (E2E_BASE_URL) never adds test rows to its D1. fake-door.spec.ts adds its own,
+    // recording routes on top (later routes take precedence).
+    await page.route(/\/api\//, (route) => route.fulfill({ status: 204 }));
     if (SLOW_BASEMAP_MS > 0) {
       await page.route(/^https:\/\/tiles\.openfreemap\.org\//, async (route) => {
         await new Promise((resolve) => setTimeout(resolve, Math.random() * SLOW_BASEMAP_MS));

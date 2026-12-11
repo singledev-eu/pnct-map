@@ -1,6 +1,7 @@
 /**
  * The fake-door test (docs/reports/fake-door.md): a "Get the full land report: €PRICE" button at the
- * foot of the land check, parish and concelho panels measures demand. Nothing is sold. A click sends
+ * foot of the land check, parish and concelho panels measures demand. Nothing is sold. Opening a panel
+ * sends a fire-and-forget POST /api/view (once per panel per page view: the denominator); a click sends
  * a fire-and-forget POST /api/click and opens a dialog that says plainly that reports aren't available
  * yet and offers one email when they launch (POST /api/interest, explicit consent). The API is the
  * Pages Functions in functions/api/ (api/handlers.ts); the privacy note is in About (#about-privacy).
@@ -16,23 +17,35 @@ export type ReportSource = "check" | "parish" | "concelho";
 /** "€19" / "19 €". */
 export const reportPrice = (): string => formatNumber(PRICE_EUR, 0, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
-function post(path: "click" | "interest", body: Record<string, unknown>): Promise<Response> {
+function post(path: "view" | "click" | "interest", body: Record<string, unknown>): Promise<Response> {
   return fetch(`/api/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true, credentials: "omit" });
 }
+
+/** Fire and forget: never awaited, a failure is silent. */
+function beacon(path: "view" | "click", source: ReportSource, code: string | null): void {
+  try {
+    post(path, { source, lang, price_eur: PRICE_EUR, parish_code: code }).catch(() => {});
+  } catch {
+    // no fetch: nothing to count
+  }
+}
+
+/** Panels already counted in this page view ("parish:170810"): reopening one, or a re-render, isn't a new view. */
+const viewed = new Set<string>();
 
 /**
  * The panel's foot (a direct child of .panel, after the scrolling body): the button, shown at every
  * sheet snap on phones. `code`: the parish DICOFRE (land check, parish) or the concelho DICO.
  */
 export function reportBar(source: ReportSource, code: string | null): HTMLElement {
+  const key = `${source}:${code ?? ""}`;
+  if (!viewed.has(key)) {
+    viewed.add(key);
+    beacon("view", source, code);
+  }
   const button = h("button", { type: "button", class: "button report-button", "data-testid": "report-button", "data-source": source }, ui.fakeDoor.button(reportPrice()));
   button.addEventListener("click", () => {
-    // Fire and forget: the dialog never waits for it, and a failure is silent.
-    try {
-      post("click", { source, lang, price_eur: PRICE_EUR, parish_code: code }).catch(() => {});
-    } catch {
-      // no fetch: nothing to count
-    }
+    beacon("click", source, code); // the dialog never waits for it
     openInterest(source, code, button);
   });
   return h("div", { class: "panel-cta", "data-testid": "panel-cta" }, button);

@@ -1,6 +1,7 @@
 /**
- * The fake-door test's API (docs/reports/fake-door.md), run by the Pages Functions in
- * functions/api/: POST /api/click and POST /api/interest, same origin, JSON in, 204 out.
+ * The fake-door test's API (docs/reports/fake-door.md, docs/reports/fake-door-followups.md), run by
+ * the Pages Functions in functions/api/: POST /api/view (a panel opened), POST /api/click (the button)
+ * and POST /api/interest (an email), same origin, JSON in, 204 out. Any other method gets 405.
  *
  * Nothing personal is stored beyond the email someone types and consents to: no cookies, user IDs,
  * IPs or user agents, and nothing is logged (an error logs only its kind, never the body or the email).
@@ -23,12 +24,20 @@ export const LANGS = ["en", "pt"] as const;
 export const MAX_BODY = 2048;
 export const MAX_EMAIL = 254;
 
-export type ApiError = "type" | "size" | "json" | "source" | "lang" | "price" | "parish" | "email" | "consent" | "server";
+export type ApiError = "method" | "not_found" | "type" | "size" | "json" | "source" | "lang" | "price" | "parish" | "email" | "consent" | "server";
 
 const HEADERS = { "cache-control": "no-store" };
 const noContent = () => new Response(null, { status: 204, headers: HEADERS });
-const fail = (status: number, error: ApiError) =>
-  new Response(JSON.stringify({ error }), { status, headers: { ...HEADERS, "content-type": "application/json" } });
+const fail = (status: number, error: ApiError, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify({ error }), { status, headers: { ...HEADERS, "content-type": "application/json", ...extra } });
+
+/** The endpoints take POST only: anything else gets 405 (instead of falling through to the site's HTML). */
+export function onlyPost(request: Request, handler: () => Promise<Response>): Promise<Response> {
+  return request.method === "POST" ? handler() : Promise.resolve(fail(405, "method", { allow: "POST" }));
+}
+
+/** /api/<anything else>: 405 for non-POST, 404 for POST. */
+export const unknownEndpoint = (request: Request): Response => (request.method === "POST" ? fail(404, "not_found") : fail(405, "method", { allow: "POST" }));
 
 /** The request's JSON object, or the error response: not JSON (415/400), over MAX_BODY bytes (413). */
 async function readBody(request: Request): Promise<Record<string, unknown> | Response> {
@@ -68,27 +77,37 @@ export const validEmail = (email: string) => email.length <= MAX_EMAIL && /^[^\s
 
 const now = () => new Date().toISOString();
 
-/** POST /api/click: {source, lang, price_eur, parish_code?} → one row in clicks, 204. */
-export async function handleClick(request: Request, env: Env): Promise<Response> {
+/** {source, lang, price_eur, parish_code?} → one row in `table`, 204. Nothing else is stored. */
+async function handleCount(table: "clicks" | "views", request: Request, env: Env): Promise<Response> {
   const body = await readBody(request);
   if (body instanceof Response) return body;
   const c = common(body);
   if (typeof c === "string") return fail(400, c);
   try {
-    await env.DB.prepare("INSERT INTO clicks (ts, source, lang, price_eur, parish_code) VALUES (?, ?, ?, ?, ?)")
+    await env.DB.prepare(`INSERT INTO ${table} (ts, source, lang, price_eur, parish_code) VALUES (?, ?, ?, ?, ?)`)
       .bind(now(), c.source, c.lang, c.price_eur, c.parish_code)
       .run();
   } catch {
-    console.error("api/click: insert failed");
+    console.error(`api/${table === "clicks" ? "click" : "view"}: insert failed`);
     return fail(500, "server");
   }
   return noContent();
 }
 
+/** POST /api/click: a click on "Get the full land report" → one row in clicks. */
+export const handleClick = (request: Request, env: Env): Promise<Response> => handleCount("clicks", request, env);
+
+/**
+ * POST /api/view: a land check, parish or concelho panel opened with the button in view → one row in
+ * views (the denominator). The page sends it once per panel per page view (fakedoor.ts).
+ */
+export const handleView = (request: Request, env: Env): Promise<Response> => handleCount("views", request, env);
+
 /**
  * POST /api/interest: {email, source, lang, price_eur, parish_code?, consent: true, website: ""}.
- * "website" is a honeypot: filled in → 204 and nothing stored. An email already there only gets a
- * new ts, and the answer is the same 204, so the API doesn't reveal who signed up.
+ * "website" is a honeypot: filled in → 204 and nothing stored. An email already there gets a new ts
+ * and the current consent_text_version (the text this person agreed to most recently), and the answer
+ * is the same 204, so the API doesn't reveal who signed up.
  */
 export async function handleInterest(request: Request, env: Env): Promise<Response> {
   const body = await readBody(request);
@@ -102,7 +121,7 @@ export async function handleInterest(request: Request, env: Env): Promise<Respon
   try {
     await env.DB.prepare(
       "INSERT INTO interest (ts, email, source, lang, price_eur, parish_code, consent_text_version) VALUES (?, ?, ?, ?, ?, ?, ?) " +
-        "ON CONFLICT (email) DO UPDATE SET ts = excluded.ts",
+        "ON CONFLICT (email) DO UPDATE SET ts = excluded.ts, consent_text_version = excluded.consent_text_version",
     )
       .bind(now(), email, c.source, c.lang, c.price_eur, c.parish_code, CONSENT_TEXT_VERSION)
       .run();
