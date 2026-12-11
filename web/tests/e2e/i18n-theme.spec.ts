@@ -1,7 +1,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { labelField } from "../../src/basemap";
 import { STYLE_URLS } from "../../src/theme";
-import { expect, test, trackErrors, waitForFullIdle, waitForParishes, waitForParishView } from "./helpers";
+import { answerApi, expect, test, trackErrors, waitForFullIdle, waitForParishes, waitForParishView } from "./helpers";
 
 // 0.6.0: the PT/EN language toggle (src/i18n.ts, strings.*.ts) and the Auto/Light/Dark theme
 // choice (src/theme.ts, the boot script in index.html), both in the legend header (src/controls.ts).
@@ -85,6 +85,7 @@ for (const lang of ["pt", "en"] as const) {
 
 test("the browser language picks PT, and the toggle switches in place, keeping the selection and hash", async ({ browser }) => {
   const context = await browser.newContext({ locale: "pt-PT", viewport: { width: 1440, height: 900 } });
+  await answerApi(context);
   const page = await context.newPage();
   const errors = trackErrors(page);
   await page.goto(`/#f=${VILARINHO}&pa=natura`);

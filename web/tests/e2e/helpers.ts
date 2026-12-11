@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
 
 // Shared e2e helpers. The waits come in three levels; use the weakest one a test needs:
 //   waitForParishes    the parish layer has been drawn. Doesn't depend on basemap tiles/glyphs.
@@ -16,13 +16,18 @@ declare global {
 // 0–4000 ms, to check that tests don't depend on how fast the basemap loads.
 const SLOW_BASEMAP_MS = Number(process.env.E2E_SLOW_BASEMAP_MS ?? 0);
 
+/**
+ * The fake-door API (/api/view on every panel open, /api/click, /api/interest), answered with 204: the
+ * static e2e server's 404s don't show up as console errors, and a run against a deployed site
+ * (E2E_BASE_URL) never adds test rows to its D1. The `page` fixture does it; a spec that makes its own
+ * browser context calls it on that context. fake-door.spec.ts adds recording routes on top (later
+ * routes take precedence).
+ */
+export const answerApi = (target: Page | BrowserContext) => target.route(/\/api\//, (route) => route.fulfill({ status: 204 }));
+
 export const test = base.extend({
   page: async ({ page }, use) => {
-    // The fake-door API (/api/view on every panel open, /api/click, /api/interest): answered here with
-    // 204 so the static e2e server's 404s don't show up as console errors, and a run against a
-    // deployed site (E2E_BASE_URL) never adds test rows to its D1. fake-door.spec.ts adds its own,
-    // recording routes on top (later routes take precedence).
-    await page.route(/\/api\//, (route) => route.fulfill({ status: 204 }));
+    await answerApi(page);
     if (SLOW_BASEMAP_MS > 0) {
       await page.route(/^https:\/\/tiles\.openfreemap\.org\//, async (route) => {
         await new Promise((resolve) => setTimeout(resolve, Math.random() * SLOW_BASEMAP_MS));
