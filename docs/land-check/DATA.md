@@ -6,7 +6,7 @@ Checked 2026-11-15. Every URL below was requested on that date. The results are 
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Structural wildfire hazard map 2020–2030 (Carta de Perigosidade de Incêndio Rural, cariz estrutural), 5 classes | ICNF geoCATÁLOGO, theme 5 (https://geocatalogo.icnf.pt/catalogo_tema5.html); metadata https://geocatalogo.icnf.pt/metadados/perigosidade_estrutural_20_30.html | GeoTIFF in a zip: https://geocatalogo.icnf.pt/dados/perigosidade_estrutural_2020_2030.zip (SHA-256 `4bb7f921…780a8011`). Also KML, WMS and WCS (`si.icnf.pt/geoserverplinia/BDG`). | ICNF geoCATÁLOGO terms: open data, free reuse, with the citation "ICNF, [layer], [download URL], [download date]" | SRUP record 2022-03-28 (zip `Last-Modified` 2022-03-28; the `.tif` inside is dated 2021-05-07). Methodology report 2020-04-03. | 25 m cells (11,253 × 23,060) | 19.5 MB zip, 20.1 MB `.tif` | EPSG:3763 (PT-TM06/ETRS89) | **OK** |
 | 2 | REN, Reserva Ecológica Nacional (whole mainland) | DGT/SNIT, SRUP series. SNIG record `ad95b02a-fbd2-4b8e-89b6-f699a9ff3c0d`; dados.gov.pt dataset `srup-reserva-ecologica-nacional` | One WMS (`SDISNITWMSSRUP_REN_PT1`) and six WFS: `SDISNITWFSSRUP_REN_{NORTE,CENTRO,LVT,ALENTEJO,ALGARVE,PT1}` on `servicos.dgterritorio.pt`. No file download. Per-municipality vector downloads exist only inside the SNIT web app (snit-sgt.dgterritorio.gov.pt/ren, JavaScript only). | **Conflicting.** dados.gov.pt says `cc-by`. The SNIG/SNIT metadata says "destina-se à consulta e visualização… Qualquer outra utilização carece de autorização expressa da DGT". | SNIG metadata 2026-06-22; series created 2021-01-04 | 1:10 000 (metadata denominator); municipal delimitations at 1:25 000 or better | Unknown (could not query) | EPSG:3763 | **BLOCKED** |
-| 3 | ANACOM fixed-network coverage | ANACOM. dados.gov.pt has two datasets: `cobertura-das-redes-fixas-servicos-de-voz-e-internet` (updated 2023-12-18) and `cobertura-da-rede-fixa-de-comunicacoes-eletronicas` (2026-07-01) | The 2023 dataset has **no resources**. The 2026 dataset has one resource, a **WMS**: `https://geo.anacom.pt/server/services/publico/Rede_Fixa/MapServer/WMSServer`. The ArcGIS REST endpoint behind it reports `capabilities: "Map"`, so it has no Query operation. Layers: Fibra Ótica, Cabo coaxial (DOCSIS 3.1), (DOCSIS 3.0), Cobre (com ADSL), (sem ADSL). | `notspecified` on dados.gov.pt; no copyright or licence text on the service | Quarterly ("the calendar quarter before the current date") | **Address-level** potential coverage (Decreto-Lei 40/2022, Portaria 77/2023), not BGRI subsections | n/a (images only) | EPSG:4326 service | **BLOCKED** |
+| 3 | ANACOM fixed-network coverage | ANACOM. dados.gov.pt has two datasets: `cobertura-das-redes-fixas-servicos-de-voz-e-internet` (updated 2023-12-18) and `cobertura-da-rede-fixa-de-comunicacoes-eletronicas` (2026-07-01) | The 2023 dataset has **no resources**. The 2026 dataset has one resource, a **WMS**: `https://geo.anacom.pt/server/services/publico/Rede_Fixa/MapServer/WMSServer`. The ArcGIS REST endpoint behind it reports `capabilities: "Map"`, so it has no Query operation. Layers: Fibra Ótica, Cabo coaxial (DOCSIS 3.1), (DOCSIS 3.0), Cobre (com ADSL), (sem ADSL). | `notspecified` on dados.gov.pt; no copyright or licence text on the service | Quarterly ("the calendar quarter before the current date") | **Address-level** potential coverage (Decreto-Lei 40/2022, Portaria 77/2023), not BGRI subsections | n/a (images only) | EPSG:4326 service | **BLOCKED** (2026-11-15; licence and point query changed, see the 2026-12-13 re-check under note 3) |
 | 4 | PNCT parishes | Already in the repo: IEFP list 2026-02-04 matched to CAOP 2025 (`web/data/pnct.topo.json`) | — | Public administrative document; CAOP CC BY 4.0 | 2026-02-04 (list), CAOP 2025 | CAOP display geometry, 1.2e5 quantization (~4.8 m) | (existing) | EPSG:4326 | **OK** |
 
 ## Notes per dataset
@@ -35,6 +35,28 @@ Three separate reasons. Any one of them is enough for v1.
 - The only machine endpoint is a **view** service (WMS / ArcGIS `capabilities: Map`). It renders images. It offers no feature query and no download. Reading coverage out of rendered map images would mean scraping a viewer, which is not allowed.
 - The spatial unit is the **address** (operators report per address under DL 40/2022), not BGRI subsections. The fields seen are technology layers (fibre PON/P2P, DOCSIS 3.0/3.1, copper with or without ADSL). Speeds are in the GEO.ANACOM "Coberturas disponíveis" lookup, which is interactive only.
 - **Possible routes:** ask ANACOM for the address-level or BGRI-aggregated file under the open-data rules (Lei 26/2016), or for a licence on the parish-level table behind the quarterly "Redes e serviços de alta velocidade em local fixo" reports. The current RAV PDFs give only NUTS II tables.
+
+#### Fixed broadband, 2026-12-13 re-check
+
+Checked by hand in a browser at geo.anacom.pt and dados.gov.pt, after the Pi source watcher alerted on a licence change. Parts of the notes above are now out of date: there is a licence and a point query, but still no file. Plan and options: ROADMAP, backlog, "Fixed broadband in the land check".
+
+1. **Licence:** the dados.gov.pt dataset `cobertura-da-rede-fixa-de-comunicacoes-eletronicas` changed from `notspecified` to **CC BY 4.0** (dataset updated 2026-12-07). Its only resource is still the WMS endpoint (type API). No file.
+2. **ArcGIS REST** (`https://geo.anacom.pt/server/rest/services/publico/Rede_Fixa/MapServer`): `capabilities` is still "Map" only. `identify` and `/8/query` return "Requested operation is not supported".
+3. **WMS** (`https://geo.anacom.pt/server/services/publico/Rede_Fixa/MapServer/WMSServer`): all 5 layers are `queryable="1"`. `GetFeatureInfo` (version 1.3.0, `CRS:84`, `info_format=application/geo+json`) returns the technologies at a point, with `geometry` null. Samples (lon, lat):
+
+   | Point | Technologies returned |
+   |---|---|
+   | Porto (-8.6110, 41.1496) | copper ± ADSL, fibre |
+   | Monsanto village (-7.1150, 40.0388) | copper ± ADSL, fibre |
+   | Castelo Branco | copper ± ADSL, DOCSIS 3.0, fibre |
+   | Bragança | copper ± ADSL, DOCSIS 3.1, fibre |
+   | Open land near Monsanto (-7.1286, 40.0396) | empty |
+
+4. **Caveats:**
+   - No `Access-Control-Allow-Origin` header, so the browser can't call it from pnct.singledev.eu.
+   - An empty answer is ambiguous: no network, or no reported address at that spot. The UI may only say "no reported coverage at this spot", never "no broadband".
+   - Data quirk: the "Cobre (sem ADSL)" layer returns `Tecnologia` "Cobre (com ADSL)". Check which field to trust (the layer or the attribute) before using either.
+   - Quarterly updates (the previous calendar quarter).
 
 ### 4. PNCT (OK)
 
