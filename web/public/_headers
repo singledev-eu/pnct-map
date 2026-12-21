@@ -24,7 +24,7 @@
 
 # script-src: the hash of index.html's inline theme boot script (i18n.test.ts checks it matches), and the
 # Cloudflare Web Analytics beacon (static.cloudflareinsights.com; it reports to cloudflareinsights.com),
-# which is only in a build made with CF_WEB_ANALYTICS_TOKEN (analytics.ts).
+# which src/analytics.ts loads, only in a build made with CF_WEB_ANALYTICS_TOKEN.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

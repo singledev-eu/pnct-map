@@ -7,6 +7,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = process.env.SHOT_BASE ?? "http://localhost:4173/";
 const out = process.argv[2];
@@ -20,7 +21,11 @@ const MONSANTO = [-7.1, 40.05]; // rural land just east of Monsanto (Idanha-a-No
 
 const ONLY = process.env.ONLY ?? "letter,check,about";
 const browser = await chromium.launch({ channel: "chromium" });
-const newPage = async (opts, scheme = "light") => (await browser.newContext({ ...opts, colorScheme: scheme })).newPage();
+const newPage = async (opts, scheme = "light") => {
+  const context = await browser.newContext({ ...opts, colorScheme: scheme });
+  await blockAnalytics(context);
+  return context.newPage();
+};
 
 // 1. Letter code.
 for (const [device, opts] of ONLY.includes("letter") ? [["phone", PHONE], ["desktop", DESKTOP]] : []) {

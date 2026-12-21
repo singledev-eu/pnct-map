@@ -10,6 +10,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium, devices } = await import("@playwright/test");
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -34,6 +35,7 @@ async function runOnce(profile, code) {
   const errors = [];
   try {
     const context = await browser.newContext(PROFILES[profile].context);
+    await blockAnalytics(context);
     await context.addInitScript(() => window.localStorage.setItem("pnct-map:intro", "dismissed"));
     const page = await context.newPage();
     page.on("console", (m) => {

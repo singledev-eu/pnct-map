@@ -8,6 +8,7 @@ const { chromium } = await import("@playwright/test");
 import { existsSync, mkdirSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { CAPTIONS, COLORS, END_CARD, FORMATS } from "./storyboard.mjs";
+import { blockAnalytics } from "../web/scripts/block-analytics.mjs";
 
 const { values: args } = parseArgs({ options: { format: { type: "string" } } });
 const work = (name) => new URL(`./work/${name}/`, import.meta.url).pathname;
@@ -75,6 +76,7 @@ for (const name of formats) {
   const out = `${work(name)}layers/`;
   mkdirSync(out, { recursive: true });
   const tab = await browser.newPage({ viewport: { width: f.width, height: f.height }, deviceScaleFactor: 1 });
+  await blockAnalytics(tab);
   const shot = async (html, path, size) => {
     await tab.setContent(html);
     await tab.evaluate(() => document.fonts.ready);

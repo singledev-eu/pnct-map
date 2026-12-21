@@ -242,6 +242,10 @@ export interface UiStrings {
   dataError: string;
   // language and theme controls (controls.ts)
   settingsLabel: string;
+  /** Confirmations of ?analytics=off and ?analytics=on (analytics.ts), and of a choice the browser wouldn't store. */
+  analyticsOff: string;
+  analyticsOn: string;
+  analyticsNotSaved: string;
   langLabel: string;
   /** Accessible name per language button; contains the visible "PT"/"EN" (WCAG 2.5.3). */
   langNames: Record<Lang, string>;

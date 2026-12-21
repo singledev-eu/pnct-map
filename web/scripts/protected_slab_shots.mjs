@@ -7,6 +7,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const [out, BASE = "http://localhost:4173/", only] = process.argv.slice(2);
 if (!out) throw new Error("usage: node scripts/protected_slab_shots.mjs <out-dir> [base-url] [name-filter]");
@@ -31,6 +32,7 @@ for (const [device, options] of Object.entries(DEVICES))
       const id = `${device}-${scheme}-${name}`;
       if (only && !id.includes(only)) continue;
       const context = await browser.newContext({ ...options, colorScheme: scheme });
+      await blockAnalytics(context);
       const page = await context.newPage();
       await page.goto(`${BASE}${hash}`);
       await waitForSettled(page, scheme);

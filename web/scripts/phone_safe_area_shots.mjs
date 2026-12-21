@@ -11,6 +11,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:4173/";
 const [out, label] = process.argv.slice(2);
@@ -21,6 +22,7 @@ const browser = await chromium.launch({ channel: "chromium" });
 
 async function open(hash = "") {
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "pt-PT" });
+  await blockAnalytics(context);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 59, bottom: 34, left: 0, right: 0 } });

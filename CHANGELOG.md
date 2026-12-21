@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Own visits stay out of the analytics:** the Cloudflare Web Analytics beacon is loaded by the app instead of a static tag, and never in an automated browser or one that opened the site with `?analytics=off` (`?analytics=on` undoes it). `cloudflareinsights.com` is also blocked in every Playwright spec and script ([report](docs/reports/analytics-own-visits.md)).
+
 ## 0.14.0 (2026-12-08)
 
 ### For users

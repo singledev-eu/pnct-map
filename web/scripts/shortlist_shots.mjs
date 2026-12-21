@@ -4,6 +4,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const out = process.argv[2];
 if (!out) throw new Error("usage: node scripts/shortlist_shots.mjs <out-dir>");
@@ -17,6 +18,7 @@ for (const [device, options] of Object.entries(DEVICES))
   for (const scheme of ["light", "dark"])
     for (const view of ["own", "shared-pt"]) {
       const context = await browser.newContext({ ...options, colorScheme: scheme });
+      await blockAnalytics(context);
       await context.addInitScript(() => localStorage.setItem("pnct-map:shortlist", JSON.stringify(["140911", "0211", "150902"])));
       const page = await context.newPage();
       await page.goto(view === "own" ? "http://localhost:4173/#f=140911" : "http://localhost:4173/?lang=pt#list=021120,1823,040216");

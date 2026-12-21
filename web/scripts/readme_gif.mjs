@@ -11,6 +11,7 @@ import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = process.env.SHOT_BASE ?? "https://pnct.singledev.eu/";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -27,6 +28,7 @@ const pick = async (page, query, option) => {
 
 const browser = await chromium.launch({ channel: "chromium" });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "light", recordVideo: { dir: WORK, size: { width: 1280, height: 800 } } });
+await blockAnalytics(context);
 await context.addInitScript(() => {
   localStorage.setItem("pnct-map:3d", "on");
   localStorage.removeItem("pnct-map:shortlist"); // start with an empty shortlist

@@ -14,6 +14,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium, devices } = await import("@playwright/test");
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const { values: args } = parseArgs({ options: { runs: { type: "string", default: "3" }, out: { type: "string" }, url: { type: "string", default: "http://localhost:4173/" } } });
 const RUNS = Math.max(1, Number(args.runs) || 3);
@@ -60,6 +61,7 @@ const browser = await chromium.launch({ channel: "chromium" });
 for (let run = 0; run < RUNS; run++) {
   for (const view3d of ["on", "off"]) {
     const context = await browser.newContext({ ...devices["Pixel 7"] });
+    await blockAnalytics(context);
     await context.addInitScript((v) => localStorage.setItem("pnct-map:3d", v), view3d);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);

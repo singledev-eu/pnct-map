@@ -3,6 +3,7 @@
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const VIEWS = {
   "1-country": "",
@@ -21,6 +22,7 @@ const browser = await chromium.launch({ channel: "chromium" });
 for (const [name, hash] of Object.entries(VIEWS)) {
   // A fresh page per view: a hash-only goto would not reload the app.
   const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2 });
+  await blockAnalytics(page);
   await page.goto(`http://localhost:4173/${hash}`);
   await page.waitForFunction(() => document.body.dataset.ready === "true", null, { timeout: 60_000 });
   await page.waitForTimeout(400);

@@ -5,6 +5,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 
@@ -47,6 +48,7 @@ for (const [width, options] of Object.entries(SIZES)) {
       if (wanted.length && !wanted.includes(view)) continue;
       if (spec.only && !spec.only.includes(Number(width))) continue;
       const context = await browser.newContext({ ...options, colorScheme: scheme, locale: "pt-PT" });
+      await blockAnalytics(context);
       await context.addInitScript((items) => {
         for (const [k, v] of Object.entries(items)) window.localStorage.setItem(k, v);
       }, spec.storage ?? {});

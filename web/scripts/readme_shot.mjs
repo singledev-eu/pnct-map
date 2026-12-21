@@ -10,6 +10,7 @@ import { statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = process.env.SHOT_BASE ?? "http://localhost:4173/";
 // Soajo (Arcos de Valdevez), in Peneda-Gerês: 92% protected, RNAP outline and Natura hatch around it,
@@ -21,6 +22,7 @@ const MAX_BYTES = 400 * 1024;
 
 const browser = await chromium.launch({ channel: "chromium" });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: "light" });
+await blockAnalytics(context);
 const page = await context.newPage();
 await page.goto(`${BASE}#${VIEW}`);
 // Settled (scripts/settled.mjs): light theme, both overlays in the style, the panel's protection

@@ -1,4 +1,4 @@
-import { answerApi, expect, test, trackErrors, waitForParishes } from "./helpers";
+import { answerApi, blockAnalytics, expect, test, trackErrors, waitForParishes } from "./helpers";
 
 // Nearby services (src/services.ts, nearby.ts): the block in the parish and concelho panels, the land
 // check rows (1 km grid, straight-line fallback), "show on the map", the legend overlay and its
@@ -125,6 +125,7 @@ test("the services explainer opens from the legend and closes with Escape", asyn
 test("phone: 'show on the map' from a full sheet puts the marker in view, clear of the intro card", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
   await answerApi(context);
+  await blockAnalytics(context);
   const page = await context.newPage();
   await page.goto(`/#f=${MONSANTO}`);
   await waitForParishes(page);
@@ -148,6 +149,7 @@ test("phone: 'show on the map' from a full sheet puts the marker in view, clear 
 test("phone: the rows fit the bottom sheet", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
   await answerApi(context);
+  await blockAnalytics(context);
   const page = await context.newPage();
   await page.goto(`/#f=${MONSANTO}`);
   await waitForParishes(page);

@@ -61,6 +61,9 @@ export const pt: Strings = {
     basemapError: "Não foi possível carregar o mapa de base. Verifique a ligação e recarregue a página.",
     dataError: "Não foi possível carregar os dados do mapa. Recarregue a página.",
     settingsLabel: "Idioma, tema e vista 3D",
+    analyticsOff: "Estatísticas de visitas desativadas neste navegador",
+    analyticsOn: "Estatísticas de visitas ativadas neste navegador",
+    analyticsNotSaved: "Não foi possível guardar: este navegador bloqueia o armazenamento do site",
     langLabel: "Idioma",
     langNames: en.ui.langNames, // each language named in itself
     theme: { auto: "Tema: automático (sistema)", light: "Tema: claro", dark: "Tema: escuro" },

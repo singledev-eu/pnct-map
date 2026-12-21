@@ -7,6 +7,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 const out = process.argv[2] ?? "../.artifacts/layer-stack";
@@ -33,6 +34,7 @@ for (const [width, options] of Object.entries(SIZES)) {
   for (const scheme of ["light", "dark"]) {
     for (const [name, code] of Object.entries(PARISHES)) {
       const context = await browser.newContext({ ...options, colorScheme: scheme });
+      await blockAnalytics(context);
       await context.addInitScript(() => window.localStorage.setItem("pnct-map:intro", "dismissed"));
       const page = await context.newPage();
       await page.goto(`${BASE}#f=${code}`);
