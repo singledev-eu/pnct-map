@@ -5,6 +5,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 
@@ -55,6 +56,7 @@ for (const [device, options] of Object.entries(DEVICES)) {
       // A fresh context and page per view: a hash-only goto would not reload the app, and the legend
       // choice is kept in localStorage, which would leak from one view to the next.
       const context = await browser.newContext({ ...options, colorScheme: scheme });
+      await blockAnalytics(context);
       const page = await context.newPage();
       await page.goto(`${BASE}${spec.hash}`);
       await page.waitForFunction(() => document.body.dataset.ready === "true", null, { polling: "raf", timeout: 60_000 });

@@ -6,6 +6,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 
@@ -51,6 +52,7 @@ for (const [device, options] of Object.entries(DEVICES)) {
     for (const theme of ["light", "dark"]) {
       for (const [view, spec] of Object.entries(VIEWS[device])) {
         const context = await browser.newContext({ ...options, colorScheme: theme === "dark" ? "light" : "dark" });
+        await blockAnalytics(context);
         await context.addInitScript((t) => localStorage.setItem("pnct-map:theme", t), theme);
         const page = await context.newPage();
         await page.goto(`${BASE}?lang=${lang}${spec.hash}`);

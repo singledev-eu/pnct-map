@@ -169,17 +169,21 @@ Live at https://pnct.singledev.eu (Pages project `pnct-map`, production branch `
 
 ### Analytics (optional, off by default)
 
-The site can load [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which is cookieless, collects no personal data and adds one script tag. A build includes it only when a site token is configured, and the token is never in the code:
+The site can load [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/), which is cookieless, collects no personal data and adds one script. A build includes it only when a site token is configured, and the token is never in the code:
 
 1. In the Cloudflare dashboard: **Analytics & Logs → Web Analytics → Add a site** → `pnct.singledev.eu`. Choose the JS snippet (manual setup), not automatic injection, and copy the `token` value from the snippet.
 2. Give it to the build, either for one deploy (`CF_WEB_ANALYTICS_TOKEN=<token> npm run deploy`) or permanently in the gitignored `web/.env.production.local` (`CF_WEB_ANALYTICS_TOKEN=<token>`).
-3. Check after deploying: the page source has one `static.cloudflareinsights.com/beacon.min.js` script, and the dashboard shows visits within minutes. The CSP in `web/public/_headers` already allows the beacon (`script-src`) and its reports (`connect-src cloudflareinsights.com`).
+3. Check after deploying: in your normal browser (not opted out, see below), the Network panel shows one `static.cloudflareinsights.com/beacon.min.js` request per page load (the page source has no such tag: the app adds it), and the dashboard shows visits within minutes. The CSP in `web/public/_headers` already allows the beacon (`script-src`) and its reports (`connect-src cloudflareinsights.com`).
 
-Builds without the token (dev, tests, CI) have no analytics. `web/analytics.ts` injects the tag, and `src/analytics.test.ts` covers it.
+Builds without the token (and the dev server) have no analytics. `web/analytics.ts` checks the token at build time and `vite.config.ts` compiles it into the bundle; `web/src/analytics.ts` adds the beacon at run time, once per page load. `src/analytics.test.ts` and `tests/e2e/analytics.spec.ts` cover it.
+
+**Leaving your own visits out:** open the site once with [`?analytics=off`](https://pnct.singledev.eu/?analytics=off) in each browser you use. It stores `pnct-map:no-analytics` = `1` in that browser's localStorage, confirms it with a short message and takes the parameter out of the URL; from that visit on the beacon isn't loaded. [`?analytics=on`](https://pnct.singledev.eu/?analytics=on) removes it. The choice belongs to one browser profile and one address (the preview site has its own), and is lost when site data is cleared, which Safari also does by itself after seven days of browser use without a visit to the site.
+
+**Automated browsers** (`navigator.webdriver`: Playwright, the screenshot scripts) never load the beacon. As a second lock, `scripts/block-analytics.mjs` blocks `cloudflareinsights.com` in the shared e2e fixture and in every spec or script that opens its own browser context; `src/analytics.test.ts` fails for one that doesn't.
 
 **What it measures:** page loads, referrers (e.g. `facebook.com`, `l.facebook.com`), countries, devices, Core Web Vitals. **What it doesn't:** Cloudflare doesn't record query strings ([FAQ](https://developers.cloudflare.com/web-analytics/faq/): UTM parameters are "not yet" supported), so the `utm_*` values aren't reported. That is why each Insights post links to its own path, `/i/<insight_id>` (`web/public/_redirects` rewrites it to the map, so the address bar keeps it): the dashboard's paths show visits per insight. Its SPA mode doesn't follow hash routes, so the parish in `#…` isn't recorded. Facebook traffic as a whole is visible through the referrer.
 
-**Builds without analytics:** the environment wins over the `.env` files, so `CF_WEB_ANALYTICS_TOKEN= npm run build` builds without the beacon. `npm run test:e2e` does that, because from `localhost` the beacon's reports fail CORS and would count as console errors. The deploy then builds again with the token.
+**Builds without analytics:** the environment wins over the `.env` files, so `CF_WEB_ANALYTICS_TOKEN= npm run build` builds without the beacon. `npm run test:e2e` builds with a made-up token instead, so the suite checks the beacon code as deployed; never deploy that `dist/`. The deploy scripts build again with the real token after the tests.
 
 ## Data and attribution
 

@@ -6,6 +6,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync, writeFileSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const [out, base = "http://localhost:4173/", query = ""] = process.argv.slice(2);
 if (!out) throw new Error("usage: node scripts/water_shots.mjs <out-dir> [base-url] [query, e.g. ?relief=1.5]");
@@ -15,6 +16,7 @@ const browser = await chromium.launch({ channel: "chromium" });
 for (const scheme of ["light", "dark"]) {
   for (const view of ["3d", "flat", "z13"]) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: scheme });
+    await blockAnalytics(context);
     if (view !== "3d") await context.addInitScript(() => localStorage.setItem("pnct-map:3d", "off"));
     const page = await context.newPage();
     await page.goto(new URL(`${query}#f=182310`, base).href);

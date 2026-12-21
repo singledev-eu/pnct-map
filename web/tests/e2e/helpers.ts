@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from "@playwright/test";
+import { blockAnalytics } from "../../scripts/block-analytics.mjs";
 
 // Shared e2e helpers. The waits come in three levels; use the weakest one a test needs:
 //   waitForParishes    the parish layer has been drawn. Doesn't depend on basemap tiles/glyphs.
@@ -16,7 +17,15 @@ declare global {
 // 0–4000 ms, to check that tests don't depend on how fast the basemap loads.
 const SLOW_BASEMAP_MS = Number(process.env.E2E_SLOW_BASEMAP_MS ?? 0);
 
+// Our own runs never reach Cloudflare Web Analytics, on localhost or a deployed site: blocked on the `context`
+// fixture; a spec that makes its own browser context calls blockAnalytics on it.
+export { blockAnalytics };
+
 export const test = base.extend({
+  context: async ({ context }, use) => {
+    await blockAnalytics(context);
+    await use(context);
+  },
   page: async ({ page }, use) => {
     if (SLOW_BASEMAP_MS > 0) {
       await page.route(/^https:\/\/tiles\.openfreemap\.org\//, async (route) => {

@@ -8,6 +8,7 @@ const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const publicDir = resolve(dirname(fileURLToPath(import.meta.url)), "../public");
 mkdirSync(publicDir, { recursive: true });
@@ -17,6 +18,7 @@ const browser = await chromium.launch({ channel: "chromium" });
 // ---- og-image.png ----------------------------------------------------------
 {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  await blockAnalytics(page);
   await page.goto("http://localhost:4173/");
   await page.waitForFunction(() => document.body.dataset.ready === "true", null, { timeout: 60_000 });
   await page.waitForTimeout(400);
@@ -57,6 +59,7 @@ const browser = await chromium.launch({ channel: "chromium" });
 // ---- apple-touch-icon.png --------------------------------------------------
 {
   const page = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
+  await blockAnalytics(page);
   await page.setContent(`<!doctype html><html><head><style>
     html, body { margin: 0; padding: 0; background: #0f8a7e; }
     svg { display: block; }

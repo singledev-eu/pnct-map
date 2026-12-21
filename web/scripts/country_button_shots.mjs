@@ -4,6 +4,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 const DEVICES = {
@@ -19,6 +20,7 @@ for (const [device, options] of Object.entries(DEVICES))
   for (const scheme of ["light", "dark"])
     for (const [view, hash] of Object.entries(VIEWS)) {
       const context = await browser.newContext({ ...options, colorScheme: scheme });
+      await blockAnalytics(context);
       const page = await context.newPage();
       await page.goto(`${BASE}${hash}`);
       await waitForSettled(page, scheme);

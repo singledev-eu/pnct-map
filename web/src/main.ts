@@ -3,6 +3,7 @@ import "./style.css";
 import { AttributionControl, LngLat, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type LngLatBoundsLike, type MapMouseEvent, type MapSourceDataEvent, type StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { renderAbout } from "./about";
+import { loadBeacon, takeAnalyticsParam } from "./analytics";
 import { basemapStyle, setLabelLanguage } from "./basemap";
 import { BOUNDS_MARGIN, cameraLimits, protectedFade, constrainView, fitCenter, fitProjected, fitZoom, groundOffset, groundUnder, MAINLAND, measureFootprint, OUTLINE_MERC, paddingOffset, type CameraLimits } from "./camera";
 import { concelhoCode, featureId, loadData, type Bounds, type MapData, type Parish } from "./data";
@@ -46,6 +47,23 @@ if (/\/check\/?$/.test(window.location.pathname)) {
 // The language (i18n.ts): every string below is read from the active table, so it is set first.
 setLang(initialLang());
 applyStatic();
+
+// Cloudflare Web Analytics (analytics.ts): one beacon per page load, only in a build with a site token and
+// never for an automated or opted-out browser. ?analytics=off|on sets or clears the opt-out first, so the
+// visit that opts out isn't counted either.
+const analyticsChoice = takeAnalyticsParam();
+if (analyticsChoice?.param !== "off") loadBeacon(__CF_WEB_ANALYTICS_TOKEN__);
+if (analyticsChoice) {
+  const notice = document.getElementById("notice")!;
+  notice.hidden = false;
+  void notice.offsetWidth; // start the fade-in from opacity 0
+  notice.textContent = !analyticsChoice.saved ? ui.analyticsNotSaved : analyticsChoice.param === "off" ? ui.analyticsOff : ui.analyticsOn;
+  notice.classList.add("check-toast-shown");
+  window.setTimeout(() => {
+    notice.classList.remove("check-toast-shown");
+    window.setTimeout(() => (notice.hidden = true), 400); // after the fade
+  }, 5000);
+}
 
 // The theme: the viewer's choice (Auto follows the OS/browser setting; theme.ts). index.html's boot
 // script has already applied it to the page; it is read again here before the map is created, so

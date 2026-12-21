@@ -12,6 +12,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0"; // Chromium lives in node_modules;
 const { chromium, devices } = await import("@playwright/test");
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -88,6 +89,7 @@ async function runOnce(origin) {
   let result = { parishes_ms: null, ready_ms: null, dcl_ms: null, load_ms: null, resources: [], cdp_bytes: {}, requests: [] };
   try {
     const context = await browser.newContext({ ...devices["Pixel 7"] });
+    await blockAnalytics(context);
     const page = await context.newPage();
     page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));

@@ -141,4 +141,5 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | Not included / Not covered (report sections) | Não incluído / Não abrangido |
 | Open in Google Maps (satellite) (link out, gmaps.ts) | Abrir no Google Maps (satélite) ("Google Maps" is a product name, never translated) |
 | this view / this spot (what the link opens) | esta vista / este local |
+| Visit statistics are off / on in this browser (?analytics=off, on) | Estatísticas de visitas desativadas / ativadas neste navegador |
 | flat and north-up (no tilt, north at the top) | sem inclinação e com o norte para cima |

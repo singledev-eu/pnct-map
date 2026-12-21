@@ -11,6 +11,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 const DEVICES = {
@@ -58,6 +59,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chromium" });
 for (const c of CASES) {
   const context = await browser.newContext({ ...DEVICES[c.device], colorScheme: c.scheme });
+  await blockAnalytics(context);
   await context.addInitScript(() => localStorage.setItem("pnct-map:3d", "on"));
   const page = await context.newPage();
   await page.goto(`${BASE}${c.hash}`);

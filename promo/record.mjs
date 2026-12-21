@@ -13,6 +13,7 @@ const { chromium } = await import("@playwright/test");
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { appSize, CONCELHO, FORMATS, FPS, PARISH, RIPPLE, SITE, TIMING as T } from "./storyboard.mjs";
+import { blockAnalytics } from "../web/scripts/block-analytics.mjs";
 
 const { values: args } = parseArgs({ options: { format: { type: "string" } } });
 const formats = args.format ? [args.format] : Object.keys(FORMATS);
@@ -124,6 +125,7 @@ async function record(name) {
 
   const browser = await chromium.launch({ channel: "chromium" });
   const context = await browser.newContext({ viewport: app, deviceScaleFactor: format.scale, isMobile: true, hasTouch: true, locale: "en-GB" });
+  await blockAnalytics(context);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

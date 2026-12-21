@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.1 (2026-12-21)
+
+### Infrastructure
+
+- **Own visits stay out of the analytics:** the Cloudflare Web Analytics beacon is loaded by the app instead of a static tag, and never in an automated browser or one that opened the site with `?analytics=off` (`?analytics=on` undoes it; both confirm with a short message). `cloudflareinsights.com` is also blocked in every Playwright spec and script.
+- **Deploy guards:** a deploy is refused from any other checkout (`check_deploy_target.mjs`) and with unreferenced data directories in `web/public/` (`check_public_dirs.mjs`).
+
 ## 0.14.0 (2026-12-08)
 
 ### For users

@@ -8,6 +8,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = "http://localhost:4173/";
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 };
@@ -118,6 +119,7 @@ for (const [name, s] of Object.entries(SCENARIOS)) {
   if (filter && !name.includes(filter)) continue;
   const scheme = s.scheme ?? "light";
   const context = await browser.newContext({ ...s.device, colorScheme: scheme });
+  await blockAnalytics(context);
   await context.addInitScript(() => localStorage.setItem("pnct-map:3d", "on"));
   const page = await context.newPage();
   await page.goto(`${BASE}${s.hash}`);

@@ -8,6 +8,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 const { chromium } = await import("@playwright/test");
 import { mkdirSync } from "node:fs";
 import { waitForSettled } from "./settled.mjs";
+import { blockAnalytics } from "./block-analytics.mjs";
 
 const BASE = process.env.SHOT_BASE ?? "http://localhost:4173/";
 const out = process.argv[2] ?? new URL("../../.artifacts/gmaps", import.meta.url).pathname;
@@ -48,6 +49,7 @@ for (const [device, options] of Object.entries(DEVICES)) {
     for (const lang of ["en", "pt"]) {
       for (const [view, spec] of Object.entries(VIEWS)) {
         const context = await browser.newContext({ ...options, colorScheme: scheme });
+        await blockAnalytics(context);
         const page = await context.newPage();
         // No first-visit intro over the toolbar.
         await page.addInitScript(() => localStorage.setItem("pnct-map:intro", "dismissed"));
