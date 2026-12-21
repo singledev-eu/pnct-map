@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Infrastructure
+
+- **Vite 8.3.3 → 8.3.7** (Rolldown 1.2.13 → 1.2.19): fixes CVE-2026-140097 (GHSA-p4f5-76q4-ffq7), remote code execution through a dev server exposed to the network with `--host`. Only the dev server is affected, not the built site.
+
 ## 0.14.1 (2026-12-21)
 
 ### Infrastructure
