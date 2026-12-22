@@ -228,7 +228,7 @@ describe("constrainView", () => {
         }
       }
     }
-  });
+  }, 30_000); // about 25,000 cameras: over the default 5 s on a slow machine
 
   it("keeps the viewport inside maxBounds at low zoom, as MapLibre's default does", () => {
     const { minZoom, view } = limitsFor(DESKTOP, DESKTOP_PAD);
