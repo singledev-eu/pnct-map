@@ -7,7 +7,7 @@ PNCT_SHA256 := c286ef77c16321e8c5124eeb92f8d3f0565dbe302787817a91fe526653e7cffc
 PNCT_PDF := data/raw/territorios-pnct-2026-02-04.pdf
 PY := uv run python
 
-.PHONY: all download parse match geo web-data shapes outline protected-fetch protected concelhos-fetch concelhos cities-fetch cities landcheck-fetch landcheck services-fetch services reports insights-fetch insights test web e2e clean
+.PHONY: all download parse match geo web-data shapes outline protected-fetch protected concelhos-fetch concelhos cities-fetch cities landcheck-fetch landcheck services-fetch services future-fetch future reports insights-fetch insights test web e2e clean
 
 all: web-data shapes outline protected concelhos cities landcheck services test
 
@@ -136,6 +136,19 @@ services: $(SERVICES_BUILT)
 $(SERVICES_BUILT): scripts/build_services.py scripts/services_graph.py scripts/services_config.py data/services/sns_urgencias.csv web/data/cities.json $(SERVICES_FETCHED) $(CAOP_GPKG)
 	$(PY) scripts/build_services.py
 	touch $@
+
+# "The next 30 years" (docs/reports/future-slider.md): the mainland window of 93 CHELSA climate rasters and Eurostat's
+# regional population projections -> web/data/future.json (lazy) and web/data/future.meta.json, both committed.
+FUTURE_FETCHED := data/external/future/fetch.json
+future-fetch:
+	$(PY) scripts/fetch_future.py --refresh
+
+$(FUTURE_FETCHED): scripts/future_config.py scripts/fetch_future.py $(CAOP_GPKG)
+	$(PY) scripts/fetch_future.py
+
+future: web/data/future.json
+web/data/future.json: scripts/build_future.py scripts/future_config.py $(FUTURE_FETCHED) $(CAOP_GPKG)
+	$(PY) scripts/build_future.py
 
 # Hand-maintained data is never under a clean target: data/contacts/ (tracked) and data/manual/
 # (local working files) stay; tests/test_clean.py checks the recipe. The legacy location of the

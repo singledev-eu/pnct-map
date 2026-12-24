@@ -2612,3 +2612,67 @@ dialog.interest {
     gap: 4px;
   }
 }
+
+/* ---- the next 30 years (future.ts) ------------------------------------------------------------ */
+.future-warning {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--warning);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+}
+
+.future-warning strong {
+  color: var(--warning);
+  font-size: 1.05rem;
+}
+
+.future-warning p {
+  margin: 4px 0 0;
+}
+
+.future-controls {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.future-controls input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.future-controls select {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  font-size: 16px; /* iOS Safari zooms into smaller ones */
+}
+
+.future-year {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.future-values h4 {
+  margin: 14px 0 6px;
+}
+
+.future-pop {
+  grid-template-columns: 1fr;
+}
+
+.future-method {
+  margin-top: 12px;
+}
+
+.future-method summary {
+  cursor: pointer;
+}
+
+.future-sources {
+  padding-left: 18px;
+}

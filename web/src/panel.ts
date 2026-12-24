@@ -6,6 +6,7 @@ import { LAND_FILTERS, type Operation, type PropertyType, type SearchOptions } f
 import { BLOCKED, formatPoint, HAZARD, hazardClass, type HazardResult } from "./landcheck";
 import { getConcelhoLinks, getLinks, type PropertyLink } from "./links";
 import { nearbyCheckSection, type NearbyContext, nearbySection } from "./nearby";
+import { futureSection } from "./future";
 import { credits, loadProtection, panelAreas, type Protection, type ProtectionData } from "./protected";
 import { attachSheet, setSheetState } from "./sheet";
 import { type CheckServices, SERVICES_META } from "./services";
@@ -486,6 +487,7 @@ export class Panel {
       concelhoDetails(c),
       this.cb.nearby ? nearbySection("parishes", p.dicofre, this.cb.nearby) : null,
       protectionSection("freguesias", p.dicofre),
+      futureSection(p.dicofre),
       property,
     );
   }

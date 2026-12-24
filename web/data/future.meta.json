@@ -1,0 +1,80 @@
+{
+ "years": [
+  2025,
+  2030,
+  2035,
+  2040,
+  2045,
+  2050,
+  2055
+ ],
+ "climate": {
+  "title": "CHELSA V2.1, climatologies at high resolution for the earth's land surface areas",
+  "authors": "Karger et al., WSL",
+  "url": "https://www.envidat.ch/dataset/chelsa-climatologies",
+  "doi": "10.16904/envidat.228.v2.1",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fetched": "2026-12-24",
+  "reference": "1981-2010",
+  "periods": [
+   "2011-2040",
+   "2041-2070"
+  ],
+  "models": [
+   "GFDL-ESM4",
+   "IPSL-CM6A-LR",
+   "MPI-ESM1-2-HR",
+   "MRI-ESM2-0",
+   "UKESM1-0-LL"
+  ],
+  "scenarios": [
+   "ssp126",
+   "ssp370",
+   "ssp585"
+  ],
+  "stats": [
+   "median",
+   "min",
+   "max"
+  ],
+  "variables": [
+   {
+    "id": "tmean",
+    "code": "bio01",
+    "unit": "°C",
+    "scale": 10
+   },
+   {
+    "id": "tmax",
+    "code": "bio05",
+    "unit": "°C",
+    "scale": 10
+   },
+   {
+    "id": "rain",
+    "code": "bio12",
+    "unit": "mm",
+    "scale": 1
+   }
+  ]
+ },
+ "population": {
+  "title": "EUROPOP2025, population on 1 January by NUTS 3 region (proj_25rp5)",
+  "authors": "Eurostat",
+  "url": "https://doi.org/10.2908/PROJ_25RP5",
+  "doi": "10.2908/PROJ_25RP5",
+  "licence": "Eurostat reuse policy: reuse authorised, source acknowledged",
+  "licence_url": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice",
+  "updated": "2026-10-26",
+  "fetched": "2026-12-24",
+  "projections": [
+   "BSL",
+   "LFRT",
+   "LMRT",
+   "HMIGR",
+   "LMIGR",
+   "NMIGR"
+  ]
+ }
+}

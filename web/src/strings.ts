@@ -4,7 +4,7 @@
  * concelhos, districts) come from the data and are never translated. Data-derived labels (the
  * protected-area sources) carry both languages in their data meta (protected.ts).
  *
- * `t`, `tc`, `tk`, `tn`, `tl`, `sheet` and `ui` are live bindings: setLang swaps them, and the importing modules
+ * `t`, `tc`, `tk`, `tn`, `tl`, `tf`, `sheet` and `ui` are live bindings: setLang swaps them, and the importing modules
  * read them at render time, so main.ts re-renders after a switch (applyLanguage).
  * Index.html has no text of its own: its elements name a `ui` key in data-i18n (i18n.ts applyStatic).
  */
@@ -450,6 +450,42 @@ export interface LayerStackStrings {
   detail: string;
 }
 
+/** "The next 30 years" (future.ts). */
+export interface FutureStrings {
+  heading: string;
+  warningTitle: string;
+  warning: string;
+  loading: string;
+  loadError: string;
+  notAvailable: string;
+  year: string;
+  scenario: string;
+  /** By scenario id (future.meta.json climate.scenarios). */
+  scenarios: Record<string, string>;
+  climate: string;
+  /** "Climate here: average of 2041–2070". */
+  climateHeading: (period: string) => string;
+  /** By variable id. */
+  variables: Record<string, string>;
+  /** "+2.1 °C from 14.9 °C in 1981–2010". */
+  versus: (delta: string, reference: string, period: string) => string;
+  modelRange: (min: string, max: string, unit: string) => string;
+  population: string;
+  populationHeading: (year: number) => string;
+  popLabel: (region: string) => string;
+  popVersus: (delta: string, start: string, year: number) => string;
+  popRange: (min: string, max: string) => string;
+  /** The first year is the projection's starting point. */
+  popStart: string;
+  popRegionOnly: string;
+  methodHeading: string;
+  method: string[];
+  eurostatLicence: string;
+  fetched: (date: string) => string;
+  updated: (date: string) => string;
+  aboutLabel: string;
+}
+
 export interface Strings {
   ui: UiStrings;
   protected: ProtectedStrings;
@@ -458,6 +494,7 @@ export interface Strings {
   check: CheckStrings;
   services: ServicesStrings;
   stack: LayerStackStrings;
+  future: FutureStrings;
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, pt };
@@ -471,10 +508,11 @@ export let sheet: SheetStrings = en.sheet;
 export let tk: CheckStrings = en.check;
 export let tn: ServicesStrings = en.services;
 export let tl: LayerStackStrings = en.stack;
+export let tf: FutureStrings = en.future;
 
 export function setLang(next: Lang): void {
   lang = next;
-  ({ ui, protected: t, concelho: tc, sheet, check: tk, services: tn, stack: tl } = STRINGS[next]);
+  ({ ui, protected: t, concelho: tc, sheet, check: tk, services: tn, stack: tl, future: tf } = STRINGS[next]);
 }
 
 /**
