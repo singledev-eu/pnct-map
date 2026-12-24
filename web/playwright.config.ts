@@ -12,7 +12,8 @@ const chrome = { ...devices["Desktop Chrome"], channel: "chromium", viewport: { 
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  timeout: 60_000,
+  // E2E_TIMEOUT_MS: a longer limit per test on a machine without a GPU (software WebGL is several times slower).
+  timeout: Number(process.env.E2E_TIMEOUT_MS ?? 60_000),
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
