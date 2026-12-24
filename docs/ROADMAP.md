@@ -1,6 +1,6 @@
 # Roadmap
 
-Live at https://pnct.singledev.eu · repo https://github.com/singledev-eu/pnct-map · last updated 2026-12-13.
+Live at https://pnct.singledev.eu · repo https://github.com/singledev-eu/pnct-map · last updated 2026-12-25.
 
 ## Done
 
@@ -37,6 +37,7 @@ Live at https://pnct.singledev.eu · repo https://github.com/singledev-eu/pnct-m
 | 2026-10-12 | E2E flakiness: one retry; flaky tests warn with a trace but don't block deploys; tests wait for the parish layer, not the basemap | [e2e-flakiness](reports/e2e-flakiness.md) |
 
 Release `v0.1.0` (2026-10-12) covers everything up to e2e flakiness; `0.2.0` (2026-10-14) adds zoom levels; `0.2.1` (2026-10-14) the phone polish; `0.2.2` (2026-10-14) the camera limits; `0.2.3` (2026-10-15) the shape-aware camera; `0.3.0` (2026-10-15) the dark theme; `0.3.1` (2026-10-15) quiet road-shield filters; `0.4.0` (2026-10-17) protected areas; `0.4.1` (2026-10-18) the protection explainer and zoom fade; `0.5.0` (2026-10-18) the concelho card; `0.6.0` (2026-10-19) the PT/EN toggle and theme selection; `0.7.0` (2026-11-02) the 3D selection; `0.7.1` (2026-11-02) dependency updates; `0.7.2` (2026-11-03) dark-mode slab labels and protected areas on the slab; `0.8.0` (2026-11-03) towns, the whole-country button, housing and income in the card, and the shortlist; `0.9.0` (2026-11-09) the visual polish pass; `0.10.0` (2026-11-15) the land check and the Pi source watcher; `0.11.0` (2026-11-16) the legal PNCT definition, disputed parishes and PNCT Insights; `0.12.0` (2026-11-27) nearby services; `0.12.1` (2026-11-27) verified SUB positions and the fresh-checkout deploy guard; `0.13.0` (2026-12-05) the layer stack; `0.14.0` (2026-12-08) the Google Maps links; see [CHANGELOG.md](../CHANGELOG.md).
+| 2026-12-25 | The next 30 years: a slider per parish (climate from CHELSA, regional population from Eurostat); the fake-door test behind a switch, off. 0.15.0 | [future-slider](reports/future-slider.md), [fake-door-switch](reports/fake-door-switch.md) |
 
 ## Land check
 
@@ -85,6 +86,8 @@ Later, not built:
 
 ## Backlog
 
+- Flood zones (APA, second-cycle flood maps): files and WFS exist on dados.gov.pt, but every record says "licence not specified" (checked 2026-12-24). Needs APA's written terms before it can be shown.
+- The next 30 years v2: hot days and dry months (more CHELSA variables), the same section for concelhos.
 - Protected areas v2: other restriction layers (REN, RAN, PDM zoning), per-site tooltips.
 - Mobile coverage in the land check (idea 2026-12-09): operator-reported 2G/3G/4G/5G coverage per point, from ANACOM (GEO.ANACOM, quarterly; June 2026 data published). Not checked yet: likely the same view-only ArcGIS/WMS as fixed broadband (`Rede_Fixa`). Steps: (1) Phase 0 on ANACOM's mobile layer and any dados.gov.pt dataset (query? download? licence?); (2) if blocked, add `mobile` to `landcheck_config.BLOCKED` with watches, so the UI says "not checked yet" and the Pi watcher reports a change; (3) ask ANACOM for the fixed and mobile coverage files in one Lei 26/2016 request; (4) meanwhile a "Check coverage at GEO.ANACOM" link in the land check panel (at the tapped point, if GEO.ANACOM takes coordinates in the URL). Not OpenCellID: tower locations are not coverage (no invented values).
 - Concelho card v2: câmara contacts for the 93 concelhos without PNCT parishes; a yearly refresh of the INE estimates (mid-June) and an `--online` re-check of the contacts. Rents (INE: 45–78 concelhos confidential), IMI (no openly licensed source; left out) and Junta contacts (a curation project): [07](reports/night/07-concelho-card-v2.md).

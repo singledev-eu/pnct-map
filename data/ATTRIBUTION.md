@@ -49,3 +49,8 @@ The paid PDF (docs/reports/paid-report-phase0.md) redistributes derived data com
 - **OpenStreetMap:** a PDF is "usually" a Produced Work (OSMF Produced Work guideline); print the credit with the full URL https://www.openstreetmap.org/copyright and say the data is under the ODbL. The derived database behind the drive times is already public (`web/data/services.json`, ODbL).
 - **OpenFreeMap:** ToS of 2026-11-24 allows commercial use but forbids automated collection beyond offline downloads of 3,000 tiles / 50 MB. The report's maps are therefore drawn from CAOP alone, with no basemap tiles.
 - **RNAP:** the ICNF service still states no licence. It stays out of the paid report.
+
+## The next 30 years (checked 2026-12-24)
+
+- **CHELSA V2.1** (Karger et al., WSL), doi 10.16904/envidat.228.v2.1: CC0 1.0 on its EnviDat record. Credited anyway, in the section and in About.
+- **Eurostat EUROPOP2025** (`proj_25rp5`), doi 10.2908/PROJ_25RP5: reuse for commercial or non-commercial purposes is authorised if the source is acknowledged ([copyright notice](https://ec.europa.eu/eurostat/web/main/help/copyright-notice)). The figures are shown unchanged; the percentage change is computed by this site.

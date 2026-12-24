@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 (2026-12-25)
+
+### For users
+
+- **The next 30 years:** a new section in the parish panel, with a slider from 2025 to 2055. It shows the parish's climate (mean temperature, daily high in the warmest month, rain) under three levels of world emissions, and the population of its region, each with the range of the models and its source ([report](docs/reports/future-slider.md)). These are published projections, not forecasts, and the section says so first.
+- **Phones:** the expanded map credits open in a full-width card above the legend.
 
 ### Infrastructure
 
+- **Fake-door test behind a switch, off:** `FAKE_DOOR` in `web/wrangler.toml` turns the "€19 land report" test on or off in the page and the API together ([report](docs/reports/fake-door-switch.md)).
 - **Vite 8.3.3 → 8.3.7** (Rolldown 1.2.13 → 1.2.19): fixes CVE-2026-140097 (GHSA-p4f5-76q4-ffq7), remote code execution through a dev server exposed to the network with `--host`. Only the dev server is affected, not the built site.
 
 ## 0.14.1 (2026-12-21)
