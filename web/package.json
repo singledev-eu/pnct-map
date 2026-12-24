@@ -15,8 +15,8 @@
     "test:all": "npm run test:py && npm test && npm run test:e2e",
     "interest:report": "node scripts/interest_report.mjs",
     "interest:purge": "node scripts/interest_purge.mjs",
-    "deploy": "node scripts/check_fake_door.mjs && node scripts/check_deploy_target.mjs && node scripts/check_landcheck.mjs && node scripts/check_public_dirs.mjs && npm run test:all && npm run build && node scripts/check_deploy_target.mjs && npx -y wrangler@4.149.0 pages deploy dist --project-name pnct-map --commit-dirty=true --branch main && node scripts/e2e-flaky-report.mjs",
-    "deploy:preview": "export DEPLOY_TARGET=preview && node scripts/check_fake_door.mjs && node scripts/check_deploy_target.mjs && node scripts/check_landcheck.mjs && node scripts/check_public_dirs.mjs && npm run test:all && npm run build && node scripts/check_deploy_target.mjs && npx -y wrangler@4.149.0 pages deploy dist --project-name pnct-map --commit-dirty=true --branch preview && node scripts/e2e-flaky-report.mjs",
+    "deploy": "node scripts/check_fake_door.mjs && node scripts/check_deploy_target.mjs && node scripts/check_landcheck.mjs && node scripts/check_public_dirs.mjs && npm run test:all && npm run build && node scripts/check_offer_absent.mjs && node scripts/check_deploy_target.mjs && npx -y wrangler@4.149.0 pages deploy dist --project-name pnct-map --commit-dirty=true --branch main && node scripts/e2e-flaky-report.mjs",
+    "deploy:preview": "export DEPLOY_TARGET=preview && node scripts/check_fake_door.mjs && node scripts/check_deploy_target.mjs && node scripts/check_landcheck.mjs && node scripts/check_public_dirs.mjs && npm run test:all && npm run build && node scripts/check_offer_absent.mjs && node scripts/check_deploy_target.mjs && npx -y wrangler@4.149.0 pages deploy dist --project-name pnct-map --commit-dirty=true --branch preview && node scripts/e2e-flaky-report.mjs",
     "shots:readme": "node scripts/readme_shot.mjs"
   },
   "dependencies": {

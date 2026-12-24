@@ -9,7 +9,7 @@
 
 ### Infrastructure
 
-- **Fake-door test behind a switch, off:** `FAKE_DOOR` in `web/wrangler.toml` turns the "€19 land report" test on or off in the page and the API together ([report](docs/reports/fake-door-switch.md)).
+- **Fake-door test behind a switch, off:** `FAKE_DOOR` in `web/wrangler.toml` turns the demand test on or off in the page and the API together; an off build contains none of its text or styles, and a deploy checks that ([report](docs/reports/fake-door-switch.md)).
 - **Vite 8.3.3 → 8.3.7** (Rolldown 1.2.13 → 1.2.19): fixes CVE-2026-140097 (GHSA-p4f5-76q4-ffq7), remote code execution through a dev server exposed to the network with `--host`. Only the dev server is affected, not the built site.
 
 ## 0.14.1 (2026-12-21)

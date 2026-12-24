@@ -6,12 +6,13 @@
  * yet and offers one email when they launch (POST /api/interest, explicit consent). The API is the
  * Pages Functions in functions/api/ (api/handlers.ts); the privacy note is in About (#about-privacy).
  *
- * Off by default (FAKE_DOOR in wrangler.toml, ../fakedoor-switch.ts): no button, no request, and About
- * has the short privacy note.
+ * Off by default (FAKE_DOOR in wrangler.toml, ../fakedoor-switch.ts): no button, no request, the short privacy
+ * note in About, and none of the test's words or styles in the build (scripts/check_offer_absent.mjs).
  */
 import { MAX_EMAIL, validEmail } from "../api/handlers";
 import { h } from "./panel";
-import { formatNumber, lang, ui } from "./strings";
+import { formatNumber, lang } from "./strings";
+import { FAKE_DOOR_STRINGS } from "./strings.fakedoor";
 
 /** Compiled in by vite.config.ts. Absent in Vitest, where the test is off as in a default build. */
 declare const __FAKE_DOOR__: boolean | undefined;
@@ -19,6 +20,11 @@ export const FAKE_DOOR = typeof __FAKE_DOOR__ !== "undefined" && __FAKE_DOOR__;
 
 /** The price shown on the button and recorded with each click and sign-up. */
 export const PRICE_EUR = 19;
+const words = () => FAKE_DOOR_STRINGS[lang];
+/** About's privacy note while the test is on; null when it is off. */
+export const fakeDoorPrivacy = () => (FAKE_DOOR ? words().privacy : null);
+if (FAKE_DOOR) void import("./fakedoor.css");
+
 export type ReportSource = "check" | "parish" | "concelho";
 
 /** "€19" / "19 €". */
@@ -52,7 +58,7 @@ export function reportBar(source: ReportSource, code: string | null): HTMLElemen
     viewed.add(key);
     beacon("view", source, code);
   }
-  const button = h("button", { type: "button", class: "button report-button", "data-testid": "report-button", "data-source": source }, ui.fakeDoor.button(reportPrice()));
+  const button = h("button", { type: "button", class: "button report-button", "data-testid": "report-button", "data-source": source }, words().button(reportPrice()));
   button.addEventListener("click", () => {
     beacon("click", source, code); // the dialog never waits for it
     openInterest(source, code, button);
@@ -80,9 +86,13 @@ function trapFocus(dialog: HTMLDialogElement, e: KeyboardEvent): void {
   }
 }
 
-export function openInterest(source: ReportSource, code: string | null, opener: HTMLElement): void {
-  const dialog = document.querySelector<HTMLDialogElement>("#interest")!;
-  const f = ui.fakeDoor;
+function openInterest(source: ReportSource, code: string | null, opener: HTMLElement): void {
+  let dialog = document.querySelector<HTMLDialogElement>("#interest")!;
+  if (!dialog) {
+    dialog = h("dialog", { id: "interest", class: "interest", "aria-labelledby": "interest-title", "data-testid": "interest-dialog" });
+    document.body.append(dialog);
+  }
+  const f = words();
 
   const email = h("input", {
     type: "email",

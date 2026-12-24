@@ -4,7 +4,7 @@
  * protected.meta.json), and the Idealista note. Re-rendered on a language switch.
  */
 import { fill, rich } from "./i18n";
-import { FAKE_DOOR } from "./fakedoor";
+import { fakeDoorPrivacy } from "./fakedoor";
 import { futureSources } from "./future";
 import { h } from "./panel";
 import { HAZARD } from "./landcheck";
@@ -83,7 +83,7 @@ export function renderAbout(dialog: HTMLDialogElement): void {
         "section",
         { id: "about-privacy", "data-testid": "about-privacy" },
         h("h3", {}, a.privacyHeading),
-        h("ul", {}, ...(FAKE_DOOR ? a.privacy : a.privacyShort).map((item) => h("li", {}, h("strong", {}, item.lead), " ", ...fill(item.body, { contact: h("a", { href: `mailto:${CONTACT_EMAIL}` }, CONTACT_EMAIL) })))),
+        h("ul", {}, ...(fakeDoorPrivacy() ?? a.privacy).map((item) => h("li", {}, h("strong", {}, item.lead), " ", ...fill(item.body, { contact: h("a", { href: `mailto:${CONTACT_EMAIL}` }, CONTACT_EMAIL) })))),
       ),
       h("button", { type: "submit", class: "button" }, a.close),
     ),

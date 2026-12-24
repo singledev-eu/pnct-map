@@ -311,27 +311,6 @@ export interface UiStrings {
   linksError: string;
   linksDisclaimer: string;
   notPnctParish: string;
-  // the fake-door test (fakedoor.ts): the full land report isn't available yet
-  fakeDoor: {
-    /** The panel button, with the price ("€19" / "19 €"). */
-    button: (price: string) => string;
-    title: string;
-    notYet: string;
-    /** One sentence on what the report would hold; no datasets or dates promised. */
-    contents: string;
-    emailLabel: string;
-    /** The consent checkbox. Changing it: bump CONSENT_TEXT_VERSION in api/handlers.ts. */
-    consent: string;
-    privacyLink: string;
-    honeypotLabel: string;
-    submit: string;
-    sending: string;
-    close: string;
-    success: string;
-    errorEmail: string;
-    errorConsent: string;
-    errorNetwork: string;
-  };
   // property links (links.ts)
   linkParish: string;
   linkParishDescription: string;
@@ -361,8 +340,6 @@ export interface UiStrings {
     /** The privacy note (#about-privacy): items with a bold lead; {contact} is the mailto link (about.ts CONTACT_EMAIL). */
     privacyHeading: string;
     privacy: { lead: string; body: string }[];
-    /** The same note while the fake-door test is off: the site then has no form and stores nothing. */
-    privacyShort: { lead: string; body: string }[];
     close: string;
   };
 }
