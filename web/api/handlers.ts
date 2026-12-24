@@ -15,6 +15,8 @@ export interface D1Like {
 }
 export interface Env {
   DB: D1Like;
+  /** "1" while the fake-door test runs (wrangler.toml [vars]); anything else: the endpoints don't exist. */
+  FAKE_DOOR?: string;
 }
 
 /** Bump when the consent sentence in strings.*.ts (fakeDoor.consent) changes. */
@@ -31,8 +33,12 @@ const noContent = () => new Response(null, { status: 204, headers: HEADERS });
 const fail = (status: number, error: ApiError, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify({ error }), { status, headers: { ...HEADERS, "content-type": "application/json", ...extra } });
 
-/** The endpoints take POST only: anything else gets 405 (instead of falling through to the site's HTML). */
-export function onlyPost(request: Request, handler: () => Promise<Response>): Promise<Response> {
+/**
+ * The endpoints take POST only: anything else gets 405 (instead of falling through to the site's HTML).
+ * With the test switched off they answer like any unknown endpoint, and nothing is read or stored.
+ */
+export function onlyPost(request: Request, env: Env, handler: () => Promise<Response>): Promise<Response> {
+  if (env.FAKE_DOOR !== "1") return Promise.resolve(unknownEndpoint(request));
   return request.method === "POST" ? handler() : Promise.resolve(fail(405, "method", { allow: "POST" }));
 }
 

@@ -5,10 +5,17 @@
  * a fire-and-forget POST /api/click and opens a dialog that says plainly that reports aren't available
  * yet and offers one email when they launch (POST /api/interest, explicit consent). The API is the
  * Pages Functions in functions/api/ (api/handlers.ts); the privacy note is in About (#about-privacy).
+ *
+ * Off by default (FAKE_DOOR in wrangler.toml, ../fakedoor-switch.ts): no button, no request, and About
+ * has the short privacy note.
  */
 import { MAX_EMAIL, validEmail } from "../api/handlers";
 import { h } from "./panel";
 import { formatNumber, lang, ui } from "./strings";
+
+/** Compiled in by vite.config.ts. Absent in Vitest, where the test is off as in a default build. */
+declare const __FAKE_DOOR__: boolean | undefined;
+export const FAKE_DOOR = typeof __FAKE_DOOR__ !== "undefined" && __FAKE_DOOR__;
 
 /** The price shown on the button and recorded with each click and sign-up. */
 export const PRICE_EUR = 19;
@@ -36,8 +43,10 @@ const viewed = new Set<string>();
 /**
  * The panel's foot (a direct child of .panel, after the scrolling body): the button, shown at every
  * sheet snap on phones. `code`: the parish DICOFRE (land check, parish) or the concelho DICO.
+ * Null when the test is off.
  */
-export function reportBar(source: ReportSource, code: string | null): HTMLElement {
+export function reportBar(source: ReportSource, code: string | null): HTMLElement | null {
+  if (!FAKE_DOOR) return null;
   const key = `${source}:${code ?? ""}`;
   if (!viewed.has(key)) {
     viewed.add(key);

@@ -157,6 +157,10 @@ export const pt: Strings = {
       basemap: "{openfreemap}, © {openmaptiles}, © contribuidores do {osm}.",
       notAffiliated: "As ligações de pesquisa de imóveis abrem o idealista.pt. Este site não está associado ao Idealista.",
       privacyHeading: "Privacidade",
+      privacyShort: [
+        { lead: "Quem gere este site:", body: "Mike Kostenko (singledev.eu). Contacto: {contact}." },
+        { lead: "Contagem de visitas:", body: "Cloudflare Web Analytics, que não usa cookies. Este site não tem contas nem formulários. As suas definições e a sua lista ficam no seu navegador." },
+      ],
       privacy: [
         { lead: "Quem gere este site:", body: "Mike Kostenko (singledev.eu). Contacto: {contact}." },
         {

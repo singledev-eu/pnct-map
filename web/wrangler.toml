@@ -7,6 +7,12 @@ name = "pnct-map"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-10-12"
 
+# The fake-door test ("Get the full land report: €19"): "0" = off, no button, no counting, /api/* answers 404.
+# To run the test, set "1" here (production) and/or under [env.preview.vars], then deploy: the page build
+# (vite.config.ts) and the Functions both read it. See docs/reports/fake-door-switch.md.
+[vars]
+FAKE_DOOR = "0"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "pnct-interest"
@@ -14,6 +20,9 @@ database_id = "fce3d243-789e-4954-b605-6361fe994a34"
 migrations_dir = "migrations"
 
 [env.preview]
+
+[env.preview.vars]
+FAKE_DOOR = "0"
 
 [[env.preview.d1_databases]]
 binding = "DB"

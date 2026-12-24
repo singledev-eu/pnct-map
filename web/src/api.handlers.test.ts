@@ -20,7 +20,7 @@ const { readFileSync } = await mod<{ readFileSync: (p: URL, enc: "utf8") => stri
 
 let mf: InstanceType<typeof Miniflare>;
 let db: D1;
-const env = () => ({ DB: db });
+const env = () => ({ DB: db, FAKE_DOOR: "1" });
 
 beforeAll(async () => {
   mf = new Miniflare({
@@ -265,5 +265,17 @@ describe("all endpoints: methods, body limits and format", () => {
     expect((await handleView(post("view", CLICK), broken)).status).toBe(500);
     expect(JSON.stringify(spy.mock.calls)).not.toMatch(/example\.org|someone/i);
     spy.mockRestore();
+  });
+});
+
+describe("with the fake-door test switched off (FAKE_DOOR in wrangler.toml)", () => {
+  it.each([["unset", undefined], ["0", "0"], ["empty", ""], ["true", "true"]])("%s: every endpoint answers like an unknown one and stores nothing", async (_, FAKE_DOOR) => {
+    const off = { DB: db, FAKE_DOOR };
+    for (const [route, path, body] of [[viewRoute, "view", CLICK], [clickRoute, "click", CLICK], [interestRoute, "interest", INTEREST]] as const) {
+      const r = await route({ request: post(path, body), env: off });
+      expect(r.status).toBe(404);
+      expect(await error(r)).toBe("not_found");
+    }
+    for (const table of ["views", "clicks", "interest"] as const) expect(await rows(table)).toEqual([]);
   });
 });

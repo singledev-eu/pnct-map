@@ -153,6 +153,10 @@ export const en: Strings = {
       basemap: "{openfreemap}, © {openmaptiles}, © {osm} contributors.",
       notAffiliated: "Property-search links open idealista.pt. This site is not affiliated with Idealista.",
       privacyHeading: "Privacy",
+      privacyShort: [
+        { lead: "Who runs this site:", body: "Mike Kostenko (singledev.eu). Contact: {contact}." },
+        { lead: "Visit counts:", body: "Cloudflare Web Analytics, which sets no cookies. This site has no accounts and no forms. Your settings and shortlist stay in your browser." },
+      ],
       privacy: [
         { lead: "Who runs this site:", body: "Mike Kostenko (singledev.eu). Contact: {contact}." },
         {

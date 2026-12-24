@@ -96,11 +96,13 @@ test.describe("phone portrait (375×667)", () => {
     await expect(toggle).toHaveAttribute("title", "Show map credits and data sources");
     await expect(toggle).toHaveText("©"); // not an ⓘ, which the ageing figure uses
 
-    // The panel body reaches the panel's foot (the full land report button, fakedoor.ts), which sits
-    // at the bottom of the sheet; the body's last line can be scrolled fully into view above it.
+    // The panel body reaches the panel's foot (the full land report button, fakedoor.ts, in the build that
+    // has it; else the sheet's bottom edge); the body's last line can be scrolled fully into view above it.
     const body = panel(page).locator(".panel-body");
-    const cta = (await panel(page).getByTestId("panel-cta").boundingBox())!;
     const [sheetBottom, bodyBottom] = [(await panel(page).boundingBox())!, (await body.boundingBox())!].map((b) => b.y + b.height);
+    const foot = panel(page).getByTestId("panel-cta");
+    await expect(foot).toHaveCount(test.info().project.name === "fake-door" ? 1 : 0);
+    const cta = (await foot.count()) ? (await foot.boundingBox())! : { y: sheetBottom, height: 0 };
     expect(bodyBottom).toBeGreaterThanOrEqual(cta.y - 1);
     expect(cta.y + cta.height).toBeGreaterThanOrEqual(sheetBottom - 1);
     await body.evaluate((el) => (el.scrollTop = el.scrollHeight));

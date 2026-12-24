@@ -361,6 +361,8 @@ export interface UiStrings {
     /** The privacy note (#about-privacy): items with a bold lead; {contact} is the mailto link (about.ts CONTACT_EMAIL). */
     privacyHeading: string;
     privacy: { lead: string; body: string }[];
+    /** The same note while the fake-door test is off: the site then has no form and stores nothing. */
+    privacyShort: { lead: string; body: string }[];
     close: string;
   };
 }
