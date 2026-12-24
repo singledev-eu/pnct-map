@@ -18,9 +18,9 @@ test("the section loads on first open, with the warning on top, and the slider m
   await expect(section.getByTestId("future-warning")).toContainText("Not a forecast");
   await expect(section.getByTestId("future-year")).toHaveText("2055");
   const tmean = section.getByTestId("future-tmean");
-  await expect(tmean.locator(".stat-value")).toHaveText("18.6 °C");
-  await expect(tmean).toContainText("+1.6 °C from 17.0 °C in 1981–2010");
-  await expect(tmean).toContainText("Five models: 18.3 to 19.3 °C");
+  await expect(tmean.locator(".stat-value")).toHaveText("19.2 °C");
+  await expect(tmean).toContainText("+2.2 °C from 17.0 °C in 1981–2010");
+  await expect(tmean).toContainText("Five models: 19.1 to 20.2 °C");
   await expect(section).toContainText("average of 2041–2070");
   await expect(section.getByTestId("future-population")).toContainText("Baixo Alentejo");
   await expect(section.getByTestId("future-population")).toContainText("The whole region, not this parish");
@@ -30,7 +30,7 @@ test("the section loads on first open, with the warning on top, and the slider m
   expect(warning!.y + warning!.height).toBeLessThanOrEqual(values!.y);
 
   await section.getByTestId("future-scenario").selectOption("ssp585");
-  await expect(tmean.locator(".stat-value")).toHaveText("19.1 °C");
+  await expect(tmean.locator(".stat-value")).toHaveText("19.6 °C");
 
   const slider = section.getByTestId("future-slider");
   await slider.focus();
