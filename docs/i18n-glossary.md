@@ -148,3 +148,7 @@ The reference for UI wording in `web/src/strings.en.ts` and `web/src/strings.pt.
 | this view / this spot (what the link opens) | esta vista / este local |
 | Visit statistics are off / on in this browser (?analytics=off, on) | Estatísticas de visitas desativadas / ativadas neste navegador |
 | flat and north-up (no tilt, north at the top) | sem inclinação e com o norte para cima |
+| Mining area / prospecting area (energy.ts) | Área mineira / área de prospeção |
+| granted / applied for / application published / reserved (DGEG's Concedido, Pedido, EmPublicacao, Reservada) | concedida / pedida / pedido publicado / reservada |
+| operating licence / production licence | licença de exploração / licença de produção |
+| wind turbine / solar plant | aerogerador / central solar |

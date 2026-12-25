@@ -38,3 +38,24 @@ test("a failed load says so, and opening the section again retries", async ({ pa
   await section.locator("summary").click();
   await expect(section.getByTestId("energy-area").first()).toContainText("Área mineira");
 });
+
+test("closing the section while it loads and the load then fails: the next opening loads again", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let calls = 0;
+  await page.route(/\/energy-[^/]*\.json/, async (r) => {
+    if (++calls > 1) return r.continue();
+    await held;
+    await r.abort();
+  });
+  await page.goto(`/#f=${COVAS_DO_BARROSO}`);
+  await waitForParishes(page);
+  const section = page.getByTestId("energy");
+  await section.locator("summary").click();
+  await expect(section.locator("[aria-busy]")).toHaveCount(1);
+  await section.locator("summary").click();
+  release();
+  await expect(section.locator("[aria-busy]")).toHaveCount(0);
+  await section.locator("summary").click();
+  await expect(section.getByTestId("energy-area").first()).toBeVisible();
+});

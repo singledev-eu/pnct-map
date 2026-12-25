@@ -43,11 +43,11 @@ export function energyLines(data: EnergyData, dicofre: string): { areas: { title
   };
 }
 
-const link = (url: string, text: string) => h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text);
+const link = (url: string, text: string, title = text) => h("a", { href: url, title, target: "_blank", rel: "noopener noreferrer" }, text);
 
 /** The source with its date and licence, for the section and the About dialog. */
 export function energySource(): HTMLElement {
-  return h("span", {}, `${META.authors}: `, ...META.sources.flatMap((s, i) => [i ? ", " : "", link(s.url, te.sources[s.id])]), ` (${te.fetched(formatDate(META.fetched))}, `, link(META.licence_url, META.licence), ")");
+  return h("span", {}, `${META.authors}: `, ...META.sources.flatMap((s, i) => [i ? ", " : "", link(s.url, te.sources[s.id], s.title)]), ` (${te.fetched(formatDate(META.fetched))}, `, link(META.licence_url, META.licence), `; ${te.processed})`);
 }
 
 function body(data: EnergyData, dicofre: string): HTMLElement {
@@ -85,8 +85,13 @@ export function energySection(dicofre: string): HTMLElement {
       .catch((err: unknown) => {
         console.error(err);
         box.replaceChildren(h("p", { class: "muted", "data-testid": "energy-error" }, te.loadError));
-        // Closing and opening the section tries again.
-        details.addEventListener("toggle", () => (box.remove(), (content = null)), { once: true });
+        // Closing and opening the section tries again; closed before the load failed, the next opening does.
+        const reset = () => {
+          box.remove();
+          content = null;
+        };
+        if (details.open) details.addEventListener("toggle", reset, { once: true });
+        else reset();
       })
       .finally(() => box.removeAttribute("aria-busy"));
   };

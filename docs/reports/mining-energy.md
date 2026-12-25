@@ -23,7 +23,9 @@ number announced. The services also name people (technical directors) and holder
 - A turbine belongs to the parish its centre is in. 3 of 2,886 fall outside every parish of CAOP 2025.
 - A solar plant is one licence process, whatever its number of blocks. Batteries, substations and turbines listed among
   the solar plants are left out. 15 blocks have self-crossing outlines, which are repaired.
-- "Licensed, without an operating licence yet" = DGEG lists a production licence and no operating licence.
+- "With a production licence only" = DGEG lists a production licence and no operating licence. That doesn't mean "not built":
+  of the 407 turbines in this group, 162 have production licences from 1998-2014, and farms that have run for years are among
+  them. The note in the section says so. A record without a production licence stops the build.
 
 Result: mining or prospecting in 321 parishes, turbines in 373, solar plants in 275; 817 of 3,049 parishes have something.
 Checked against known places: the Barroso lithium mine (Covas do Barroso and Dornelas, Boticas) and the large solar plant

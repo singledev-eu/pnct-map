@@ -43,19 +43,24 @@ def test_an_unknown_status_stops_the_build():
 
 
 def test_turbines_are_counted_by_licence_and_centre():
-    df = frame({"Licença_Exploração": ["LicExploracao", None, "LicExploracao", None]}, [Point(x, 500).buffer(10) for x in (100, 200, 1004, 5000)])
+    df = frame({"Licença_Produção": ["LicProducao"] * 4, "Licença_Exploração": ["LicExploracao", None, "LicExploracao", None]}, [Point(x, 500).buffer(10) for x in (100, 200, 1004, 5000)])
     assert be.wind(df, PARISHES) == {"010101": [1, 1], "010102": [1, 0]}
 
 
 def test_solar_blocks_of_a_plant_are_one_plant_and_batteries_are_left_out():
     def row(p, licence="LicExploracao", kind="CS", sub="Solar fotovoltaico"):
-        return {"Processo": p, "Licença_Exploração": licence, "Tipo_Central": kind, "Sub-tipo_Instalação": sub}
+        return {"Processo": p, "Licença_Produção": "LicProducao", "Licença_Exploração": licence, "Tipo_Central": kind, "Sub-tipo_Instalação": sub}
 
     df = frame(
         [row(1), row(1), row(2, None), row(3, sub="SubEstacao"), row(4, kind="Armazenamento"), row(5, sub="UPAC")],
         [box(0, 0, 100, 100), box(200, 0, 300, 100), box(900, 0, 1100, 100), box(0, 500, 100, 600), box(0, 600, 100, 700), box(1500, 0, 1510, 10)],
     )
     assert be.solar(df, PARISHES) == {"010101": [1, 2, 1, 1], "010102": [1, 0, 1, 1]}  # the 100 m² rooftop (5) still counts as a plant
+
+
+def test_a_plant_that_is_only_applied_for_stops_the_build():
+    with pytest.raises(SystemExit, match="without a production licence"):
+        be.wind(frame({"Licença_Produção": [None], "Licença_Exploração": [None]}, [Point(1, 1)]), PARISHES)
 
 
 def test_only_the_listed_fields_are_stored():

@@ -19,8 +19,8 @@ describe("mining and energy", () => {
   it("says turbines and plants with and without an operating licence apart", () => {
     setLang("en");
     const d: EnergyData = { areas: [], parishes: { "010101": { w: [29, 10], s: [0, 0, 1, 0] }, "010102": { w: [1, 0] } } };
-    expect(energyLines(d, "010101").wind).toBe("29 with an operating licence; 10 licensed, without an operating licence yet");
-    expect(energyLines(d, "010101").solar).toBe("1 licensed, without an operating licence yet (<1 ha here)");
+    expect(energyLines(d, "010101").wind).toBe("29 with an operating licence; 10 with a production licence only");
+    expect(energyLines(d, "010101").solar).toBe("1 with a production licence only (<1 ha here)");
     expect(energyLines(d, "010102")).toEqual({ areas: [], more: 0, wind: "1 with an operating licence", solar: null });
     expect(energyLines(d, "999999")).toEqual({ areas: [], more: 0, wind: null, solar: null });
   });

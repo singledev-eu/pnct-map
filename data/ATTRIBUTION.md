@@ -54,3 +54,8 @@ The paid PDF (docs/reports/paid-report-phase0.md) redistributes derived data com
 
 - **CHELSA V2.1** (Karger et al., WSL), doi 10.16904/envidat.228.v2.1: CC0 1.0 on its EnviDat record. Credited anyway, in the section and in About.
 - **Eurostat EUROPOP2025** (`proj_25rp5`), doi 10.2908/PROJ_25RP5: reuse for commercial or non-commercial purposes is authorised if the source is acknowledged ([copyright notice](https://ec.europa.eu/eurostat/web/main/help/copyright-notice)). The figures are shown unchanged; the percentage change is computed by this site.
+
+## Mining and energy (checked 2026-12-25)
+
+- **DGEG** (Direção-Geral de Energia e Geologia): "Concessões Mineiras", "Prospeção e Pesquisa de Depósitos Minerais", "Centrais Eólicas", "Centrais Solares". CC BY 4.0, stated in each service's capabilities ("Licença utilização: CC BY 4.0") and on dados.gov.pt; `scripts/fetch_energy.py` stops if that text changes. The site counts and measures them per parish, and the credit in the section and in About says so.
+- The services also name technical directors and holders. Those fields are never stored.

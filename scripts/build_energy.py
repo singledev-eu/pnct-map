@@ -7,8 +7,8 @@ Outputs: web/data/energy.json       lazy
 energy.json:
   areas     [[kind, status, name, substances (Portuguese, as registered)]]: mining concessions and prospecting areas
   parishes  {dicofre: {m: [[index in areas, hectares in the parish, % of the parish]], largest first
-                       w: [turbines with an operating licence, turbines with only a production licence]
-                       s: [plants operating, their hectares, plants with only a production licence, their hectares]}}
+                       w: [turbines with an operating licence, turbines the register has only a production licence for]
+                       s: [plants operating, their hectares, plants with only a production licence there, their hectares]}}
 A parish without anything is left out. Areas are measured in ETRS89 / Portugal TM06. A turbine belongs to the parish its
 centre is in; a solar plant (one licence process) counts in every parish it covers by half a hectare or more, or whole if
 it is smaller than that.
@@ -73,7 +73,14 @@ def mining(parts: dict[str, gpd.GeoDataFrame], parishes: gpd.GeoDataFrame) -> tu
     return areas, {k: sorted(v, key=lambda x: (-x[1], x[0])) for k, v in rows.items()}
 
 
+def check_production(df: gpd.GeoDataFrame, name: str) -> None:
+    other = set(df["Licença_Produção"]) - {cfg.PRODUCTION}
+    if other:
+        raise SystemExit(f"{name}: records without a production licence: {sorted(map(str, other))}")
+
+
 def wind(df: gpd.GeoDataFrame, parishes: gpd.GeoDataFrame) -> dict[str, list[int]]:
+    check_production(df, "wind")
     points = gpd.GeoDataFrame({"operating": df["Licença_Exploração"] == cfg.OPERATING}, geometry=df.geometry.centroid, crs=df.crs)
     joined = gpd.sjoin(points, parishes[["dicofre", "geometry"]], predicate="within")
     return {k: [int(g["operating"].sum()), int((~g["operating"]).sum())] for k, g in joined.groupby("dicofre")}
@@ -81,6 +88,7 @@ def wind(df: gpd.GeoDataFrame, parishes: gpd.GeoDataFrame) -> dict[str, list[int
 
 def solar(df: gpd.GeoDataFrame, parishes: gpd.GeoDataFrame) -> dict[str, list[int]]:
     df = df[(df["Tipo_Central"] == "CS") & df["Sub-tipo_Instalação"].isin(cfg.SOLAR_SUBTYPES)].copy()
+    check_production(df, "solar")
     df["geometry"] = df.geometry.make_valid()
     df["operating"] = df["Licença_Exploração"] == cfg.OPERATING
     plants = df[["Processo", "operating", "geometry"]].dissolve(["Processo", "operating"]).reset_index()

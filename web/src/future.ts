@@ -174,7 +174,10 @@ export function futureSection(dicofre: string): HTMLElement {
         console.error(err);
         content.replaceChildren(h("p", { class: "muted", "data-testid": "future-error" }, tf.loadError));
         filled = false;
-        details.addEventListener("toggle", () => details.replaceChildren(details.firstElementChild!), { once: true });
+        // Closing and opening the section tries again; closed before the load failed, the next opening does.
+        const reset = () => details.replaceChildren(details.firstElementChild!);
+        if (details.open) details.addEventListener("toggle", reset, { once: true });
+        else reset();
       })
       .finally(() => content.removeAttribute("aria-busy"));
   };

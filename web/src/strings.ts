@@ -482,6 +482,8 @@ export interface EnergyStrings {
   plants: (n: number, hectares: string) => string;
   plantsLicensed: (n: number, hectares: string) => string;
   note: string;
+  /** CC BY asks to say that the data was changed. */
+  processed: string;
   /** By source id (energy.meta.json). */
   sources: Record<string, string>;
   fetched: (date: string) => string;
