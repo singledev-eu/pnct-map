@@ -14,6 +14,7 @@ Unofficial map of the mainland Portugal parishes covered by the PNCT (Programa N
   - parishes: `parse_pdf` → `build_parishes` → `build_geo` → `build_topo`, plus `build_shapes` and `build_outline`;
   - protected areas: `protected_config` → `fetch_protected` → `build_protected`;
   - concelho card: `concelhos_config` → `fetch_ine` → `build_concelhos`, plus `contacts_candidates` and `validate_contacts`;
+  - mining and energy: `energy_config` → `fetch_energy` → `build_energy` (DGEG's register per parish);
   - the next 30 years: `future_config` → `fetch_future` → `build_future` (CHELSA climate per parish, Eurostat population per NUTS 3 region);
   - land check: `landcheck_config` → `fetch_landcheck` → `build_hazard` (ICNF wildfire hazard GeoTIFF → static overlay tiles + 25 m lookup grid chunks).
 - `insights/`: **PNCT Insights**, twice-weekly data posts drafted to Telegram ([insights/README.md](insights/README.md)). `data/` (fetch, prepare with sanity checks; `prepared/` committed), `catalog/` (one function per insight, `@insight`), `render.py` (1080×1080 cards), `cli.py` (`python -m insights list|render|next`), `deploy/` (Pi systemd timer, Tue/Fri 09:00 Lisbon). Its tests are in `insights/tests/`.
@@ -23,6 +24,7 @@ Unofficial map of the mainland Portugal parishes covered by the PNCT (Programa N
   - Protected areas: `protected.topo.json` (overlay, lazy), `protected-slab.topo.json` (the overlay cut per parish, for the slab top, lazy), `protection.json` (shares per DICOFRE/DICO, lazy) and `protected.meta.json` (categories with EN and PT labels, bundled).
   - `concelhos.json` (population and contacts, lazy).
   - `future.json` (lazy) and `future.meta.json` (bundled): the next 30 years.
+  - `energy.json` (lazy) and `energy.meta.json` (bundled): mining and energy.
   - `landcheck.meta.json` (bundled): names the land check files and carries the grid, source, dates and class labels. The files themselves (`hazard-<sha8>/{z}/{x}/{y}.png`, `hazard-cells-<sha8>/<i>.bin`, 3,517 plain files) are in the gitignored `web/public/landcheck/`, served by Pages. Pages ignores HTTP Range (200 with the whole file), so nothing may rely on Range ([docs/land-check/HOSTING.md](docs/land-check/HOSTING.md)).
 - `web/src/`:
   - `main.ts`: app wiring, selection, focus mode, hash.
@@ -32,6 +34,7 @@ Unofficial map of the mainland Portugal parishes covered by the PNCT (Programa N
   - `theme.ts`: the Auto/Light/Dark choice (Auto follows `prefers-color-scheme`), basemap style URLs and the map palette (mirrored by the `--map-*` CSS tokens).
   - `protected.ts`: protected-areas data and credits.
   - `strings.ts` (types, live bindings, formatters) with `strings.en.ts` / `strings.pt.ts`: every UI string. `i18n.ts`: language detection, `?lang=`, `data-i18n`. `controls.ts`: PT | EN toggle, theme button and "3D" button. `about.ts`: the About dialog. `intro.ts`: the first-visit intro under the toolbar (dismissal in localStorage `pnct-map:intro`).
+  - `energy.ts`: the "Mining and energy" section. Say what is registered, never that a mine is working; no names of holders or directors.
   - `future.ts`: the "next 30 years" section of the parish panel. Never interpolate a year or split the region's population over parishes; the warning stays above the numbers.
   - `concelho.ts`: the concelho card. `panel.ts`, `sheet.ts` (phone bottom sheet), `legend.ts` (legend, overlay toggles, explainer), `search.ts`, `hash.ts`, `prefs.ts`.
   - `drill.ts`: the 3D selection (slab, rim and hover pop-up animation, the "3D" setting, reduced motion); the slab layers are in `layers.ts`, the rim geometry in `edges.ts`.

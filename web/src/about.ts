@@ -5,13 +5,14 @@
  */
 import { fill, rich } from "./i18n";
 import { fakeDoorPrivacy } from "./fakedoor";
+import { energySource } from "./energy";
 import { futureSources } from "./future";
 import { h } from "./panel";
 import { HAZARD } from "./landcheck";
 import { credits } from "./protected";
 import { LEGAL_SOURCE, STATUS_CHECKED } from "./status";
 import { SERVICES_META } from "./services";
-import { formatDate, lang, t, tf, tk, tn, ui } from "./strings";
+import { formatDate, lang, t, te, tf, tk, tn, ui } from "./strings";
 
 const IEFP_LIST = "https://www.iefp.pt/documents/10181/4287418/Territorios+PNCT_04-02-2026.pdf";
 const CAOP = "https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop";
@@ -75,6 +76,7 @@ export function renderAbout(dialog: HTMLDialogElement): void {
             part === "{osm}" ? link("https://www.openstreetmap.org/copyright", "OpenStreetMap") : part === "{sns}" ? link(SERVICES_META.sources.sns.url, tn.aboutSnsLink) : part,
           ),
         ),
+        h("li", { "data-testid": "about-energy" }, h("strong", {}, `${te.heading}:`), " ", energySource()),
         h("li", { "data-testid": "about-future" }, h("strong", {}, `${tf.aboutLabel}:`), h("ul", {}, ...futureSources())),
       ),
       h("p", { class: "muted" }, a.notAffiliated),

@@ -1,0 +1,37 @@
+{
+ "authors": "DGEG",
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "fetched": "2026-12-25",
+ "sources": [
+  {
+   "id": "mining",
+   "title": "Concessões Mineiras",
+   "url": "https://dados.gov.pt/pt/datasets/6543c38db801ee975665fca1/",
+   "features": 175
+  },
+  {
+   "id": "prospecting",
+   "title": "Prospeção e Pesquisa de Depósitos Minerais",
+   "url": "https://dados.gov.pt/pt/datasets/6543c38d28db2f479565fca4/",
+   "features": 34
+  },
+  {
+   "id": "wind",
+   "title": "Centrais Eólicas",
+   "url": "https://dados.gov.pt/pt/datasets/6543c38d72bf0d20fa65fca2/",
+   "features": 2886
+  },
+  {
+   "id": "solar",
+   "title": "Centrais Solares",
+   "url": "https://dados.gov.pt/pt/datasets/6543c38dd776fc609a65fca4/",
+   "features": 751
+  }
+ ],
+ "parishes": {
+  "mining": 321,
+  "wind": 373,
+  "solar": 275
+ }
+}

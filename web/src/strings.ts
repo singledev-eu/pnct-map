@@ -4,7 +4,7 @@
  * concelhos, districts) come from the data and are never translated. Data-derived labels (the
  * protected-area sources) carry both languages in their data meta (protected.ts).
  *
- * `t`, `tc`, `tk`, `tn`, `tl`, `tf`, `sheet` and `ui` are live bindings: setLang swaps them, and the importing modules
+ * `t`, `tc`, `tk`, `tn`, `tl`, `tf`, `te`, `sheet` and `ui` are live bindings: setLang swaps them, and the importing modules
  * read them at render time, so main.ts re-renders after a switch (applyLanguage).
  * Index.html has no text of its own: its elements name a `ui` key in data-i18n (i18n.ts applyStatic).
  */
@@ -463,6 +463,30 @@ export interface FutureStrings {
   aboutLabel: string;
 }
 
+/** "Mining and energy" (energy.ts). */
+export interface EnergyStrings {
+  heading: string;
+  loading: string;
+  loadError: string;
+  none: string;
+  kinds: Record<"mining" | "prospecting", string>;
+  statuses: Record<"granted" | "applied" | "publishing" | "reserved", string>;
+  /** By the Portuguese name in the register, lowercase. */
+  minerals: Record<string, string>;
+  inParish: (hectares: string, percent: string) => string;
+  more: (n: number) => string;
+  wind: string;
+  turbines: (n: number) => string;
+  turbinesLicensed: (n: number) => string;
+  solar: string;
+  plants: (n: number, hectares: string) => string;
+  plantsLicensed: (n: number, hectares: string) => string;
+  note: string;
+  /** By source id (energy.meta.json). */
+  sources: Record<string, string>;
+  fetched: (date: string) => string;
+}
+
 export interface Strings {
   ui: UiStrings;
   protected: ProtectedStrings;
@@ -472,6 +496,7 @@ export interface Strings {
   services: ServicesStrings;
   stack: LayerStackStrings;
   future: FutureStrings;
+  energy: EnergyStrings;
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, pt };
@@ -486,10 +511,11 @@ export let tk: CheckStrings = en.check;
 export let tn: ServicesStrings = en.services;
 export let tl: LayerStackStrings = en.stack;
 export let tf: FutureStrings = en.future;
+export let te: EnergyStrings = en.energy;
 
 export function setLang(next: Lang): void {
   lang = next;
-  ({ ui, protected: t, concelho: tc, sheet, check: tk, services: tn, stack: tl, future: tf } = STRINGS[next]);
+  ({ ui, protected: t, concelho: tc, sheet, check: tk, services: tn, stack: tl, future: tf, energy: te } = STRINGS[next]);
 }
 
 /**

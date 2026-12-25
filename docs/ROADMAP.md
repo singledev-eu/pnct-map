@@ -38,6 +38,7 @@ Live at https://pnct.singledev.eu · repo https://github.com/singledev-eu/pnct-m
 
 Release `v0.1.0` (2026-10-12) covers everything up to e2e flakiness; `0.2.0` (2026-10-14) adds zoom levels; `0.2.1` (2026-10-14) the phone polish; `0.2.2` (2026-10-14) the camera limits; `0.2.3` (2026-10-15) the shape-aware camera; `0.3.0` (2026-10-15) the dark theme; `0.3.1` (2026-10-15) quiet road-shield filters; `0.4.0` (2026-10-17) protected areas; `0.4.1` (2026-10-18) the protection explainer and zoom fade; `0.5.0` (2026-10-18) the concelho card; `0.6.0` (2026-10-19) the PT/EN toggle and theme selection; `0.7.0` (2026-11-02) the 3D selection; `0.7.1` (2026-11-02) dependency updates; `0.7.2` (2026-11-03) dark-mode slab labels and protected areas on the slab; `0.8.0` (2026-11-03) towns, the whole-country button, housing and income in the card, and the shortlist; `0.9.0` (2026-11-09) the visual polish pass; `0.10.0` (2026-11-15) the land check and the Pi source watcher; `0.11.0` (2026-11-16) the legal PNCT definition, disputed parishes and PNCT Insights; `0.12.0` (2026-11-27) nearby services; `0.12.1` (2026-11-27) verified SUB positions and the fresh-checkout deploy guard; `0.13.0` (2026-12-05) the layer stack; `0.14.0` (2026-12-08) the Google Maps links; see [CHANGELOG.md](../CHANGELOG.md).
 | 2026-12-25 | The next 30 years: a slider per parish (climate from CHELSA, regional population from Eurostat); the fake-door test behind a switch, off. 0.15.0 | [future-slider](reports/future-slider.md), [fake-door-switch](reports/fake-door-switch.md) |
+| 2026-12-25 | Mining and energy: mining and prospecting areas, wind turbines and solar plants per parish (DGEG). 0.16.0 | [mining-energy](reports/mining-energy.md) |
 
 ## Land check
 
@@ -58,11 +59,10 @@ Click any point of mainland Portugal for a short report for land buyers. Data fi
 Later candidates, each needing its own Phase 0 data check (source, licence, size, CRS):
 
 - Burnt-area history (ICNF annual burnt areas, 1975 onwards).
-- Flood zones: APA ARPSI (Áreas de Risco Potencial Significativo de Inundação) and flood hazard/risk maps.
-- RAN (Reserva Agrícola Nacional).
+- Flood zones: APA ARPSI (Áreas de Risco Potencial Significativo de Inundação) and flood hazard/risk maps. **Blocked** (2026-12-25): dados.gov.pt gives no licence for them; needs it in writing from APA.
+- RAN (Reserva Agrícola Nacional): DGT, CC BY on dados.gov.pt (2026-12-25); check that against SNIT's own terms first, as for REN.
 - Radon (APA / LNEG indoor radon or geogenic potential).
-- Mining and lithium concessions and prospecting areas (DGEG).
-- Wind and solar farms, existing and licensed (DGEG, LNEG PAER acceleration areas).
+- Mining areas, wind turbines and solar plants as a map layer (the parish section is done, [mining-energy](reports/mining-energy.md)); LNEG PAER acceleration areas.
 - High-voltage lines (REN, the grid operator).
 - A dark-sky / light-pollution layer (VIIRS night lights or the World Atlas of artificial sky brightness).
 

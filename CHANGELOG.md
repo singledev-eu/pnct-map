@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0 (2026-12-25)
+
+### For users
+
+- **Mining and energy:** a new section in the parish panel lists the mining concessions and prospecting areas (status, minerals, hectares), wind turbines and solar plants registered in the parish, from DGEG's open data. It shows what is registered, not whether a mine is working ([report](docs/reports/mining-energy.md)).
+
+### Infrastructure
+
+- `make energy-fetch` / `make energy`: DGEG's four registers (CC BY 4.0) → `web/data/energy.json`. The fetch checks the licence text and the number of features.
+
 ## 0.15.0 (2026-12-25)
 
 ### For users

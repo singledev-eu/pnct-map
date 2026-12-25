@@ -364,6 +364,27 @@ export const pt: Strings = {
     detail: "Água, estradas e ferrovia do OpenStreetMap (OpenMapTiles), com o nível de detalhe do mapa a esta escala: podem faltar caminhos e ribeiros pequenos.",
   },
 
+  energy: {
+    heading: "Minas e energia",
+    loading: "A carregar o registo…",
+    loadError: "Não foi possível carregar o registo. Feche e abra esta secção para tentar de novo.",
+    none: "O registo da DGEG não tem áreas mineiras ou de prospeção, aerogeradores nem centrais solares nesta freguesia.",
+    kinds: { mining: "Área mineira", prospecting: "Área de prospeção" },
+    statuses: { granted: "concedida", applied: "pedida", publishing: "em publicação (pedido)", reserved: "reservada" },
+    minerals: { "antimónio": "antimónio", "areias siliciosas": "areias siliciosas", "argilas especiais": "argilas especiais", "argilas especiais (caulino e outras argilas refratárias)": "argilas especiais (caulino e outras argilas refratárias)", "argilas especiais (caulino)": "argilas especiais (caulino)", "arsénio": "arsénio", "berílio": "berílio", "bário": "bário", "caulino": "caulino", "chumbo": "chumbo", "cobalto": "cobalto", "cobre": "cobre", "césio": "césio", "enxofre": "enxofre", "escândio": "escândio", "estanho": "estanho", "feldspato": "feldspato", "ferro": "ferro", "lítio": "lítio", "manganês": "manganês", "metais associados": "metais associados", "minerais associados": "minerais associados", "molibdénio": "molibdénio", "nióbio": "nióbio", "ouro": "ouro", "ouro e metais associados": "ouro e metais associados", "outros": "outros", "pirites": "pirites", "prata": "prata", "quartzo": "quartzo", "rubídio": "rubídio", "salgema": "salgema", "talco": "talco", "terras raras": "terras raras", "titânio": "titânio", "tungsténio": "tungsténio", "tântalo": "tântalo", "zinco": "zinco" },
+    inParish: (hectares, percent) => `${hectares} ha nesta freguesia (${percent}%)`,
+    more: (n) => `e mais ${n}, menores`,
+    wind: "Aerogeradores",
+    turbines: (n) => `${n} com licença de exploração`,
+    turbinesLicensed: (n) => `${n} com licença de produção, ainda sem licença de exploração`,
+    solar: "Centrais solares",
+    plants: (n, hectares) => `${n} com licença de exploração (${hectares} ha aqui)`,
+    plantsLicensed: (n, hectares) => `${n} com licença de produção, ainda sem licença de exploração (${hectares} ha aqui)`,
+    note: "É o que está registado, não o que se vê ou ouve: uma área mineira pode não ter trabalhos, e uma central na freguesia vizinha pode ficar mais perto. Não inclui pedreiras, linhas elétricas nem pequenos painéis em telhados. As áreas com menos de meio hectare na freguesia ficam de fora.",
+    sources: { mining: "concessões mineiras", prospecting: "prospeção mineral", wind: "centrais eólicas", solar: "centrais solares" },
+    fetched: (date) => `obtido em ${date}`,
+  },
+
   future: {
     heading: "Os próximos 30 anos",
     warningTitle: "Não é uma previsão",

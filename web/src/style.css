@@ -2549,3 +2549,23 @@ dialog a {
 .future-sources {
   padding-left: 18px;
 }
+
+/* ---- mining and energy (energy.ts) ------------------------------------------------------------ */
+.energy-list {
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.energy-list li {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.energy-list li:first-child {
+  border-top: 0;
+}
+
+.energy-list .stat-meta {
+  display: block;
+}
