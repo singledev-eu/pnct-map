@@ -977,7 +977,12 @@ function start(data: MapData): void {
     serviceMarkerEl.style.background = SERVICE_COLORS[theme][f.cat];
     serviceMarker.setLngLat([f.lon, f.lat]).addTo(map);
     panel.revealMap();
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
+      // A full sheet slides down to half: measured before it has settled, it would still cover the map.
+      await Promise.allSettled(panelEl.getAnimations().map((a) => a.finished));
+      const at = serviceMarker.getLngLat();
+      // Closed, or another facility chosen, meanwhile.
+      if (!serviceMarkerEl.isConnected || at.lng !== f.lon || at.lat !== f.lat) return;
       const el = map.getContainer();
       const { padding, centre } = checkArea();
       // The first-visit intro card under the toolbar (intro.ts) covers the top of the map too.

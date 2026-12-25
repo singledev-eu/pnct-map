@@ -6,6 +6,7 @@
 
 - **The next 30 years:** a new section in the parish panel, with a slider from 2025 to 2055. It shows the parish's climate (mean temperature, daily high in the warmest month, rain) under three levels of world emissions, and the population of its region, each with the range of the models and its source ([report](docs/reports/future-slider.md)). These are published projections, not forecasts, and the section says so first.
 - **Phones:** the expanded map credits open in a full-width card above the legend.
+- **Phones:** "Show on the map" from the full sheet waits for the sheet to slide down, so the marker no longer ends up behind the intro card.
 
 ### Infrastructure
 
